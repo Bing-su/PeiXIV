@@ -6,6 +6,12 @@ repository.workspace = true
 license.workspace = true
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+serde-saphyr = { version = "3", default-features = false, features = ["deserialize"] }
+thiserror.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
 
 [lints]
 workspace = true

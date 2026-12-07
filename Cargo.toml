@@ -8,6 +8,10 @@ edition = "2024"
 repository = "https://github.com/Bing-su/PeiXIV"
 license = "BlueOak-1.0.0"
 
+[workspace.dependencies]
+rstest = "0.29"
+thiserror = "2"
+
 [workspace.lints.clippy]
 get_unwrap = "warn"
 indexing_slicing = "warn"
