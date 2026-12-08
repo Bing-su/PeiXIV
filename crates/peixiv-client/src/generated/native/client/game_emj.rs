@@ -24,7 +24,6 @@ pub struct DiscardPile {
     pub flags: [u32; 31usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<DiscardPile>() == 252usize);
     assert!(core::mem::align_of::<DiscardPile>() == 4usize);
     assert!(core::mem::offset_of!(DiscardPile, count) == 0usize);
@@ -40,7 +39,6 @@ pub struct Meld {
     _padding_24: [core::mem::MaybeUninit<u8>; 48usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Meld>() == 84usize);
     assert!(core::mem::align_of::<Meld>() == 4usize);
     assert!(core::mem::offset_of!(Meld, r#type) == 4usize);
@@ -58,7 +56,6 @@ pub struct Player {
     _padding_191: [core::mem::MaybeUninit<u8>; 503usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Player>() == 904usize);
     assert!(core::mem::align_of::<Player>() == 4usize);
     assert!(core::mem::offset_of!(Player, seat) == 4usize);
@@ -75,7 +72,6 @@ pub struct TileInfo {
     _padding_10: [core::mem::MaybeUninit<u8>; 12usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TileInfo>() == 28usize);
     assert!(core::mem::align_of::<TileInfo>() == 4usize);
     assert!(core::mem::offset_of!(TileInfo, seat) == 0usize);

@@ -34,7 +34,6 @@ pub struct ModeUpdateOp {
     _padding_a: [core::mem::MaybeUninit<u8>; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ModeUpdateOp>() == 12usize);
     assert!(core::mem::align_of::<ModeUpdateOp>() == 4usize);
     assert!(core::mem::offset_of!(ModeUpdateOp, r#type) == 0usize);
@@ -47,7 +46,6 @@ pub struct ExVersionString {
     pub version: [core::ffi::c_char; 32usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ExVersionString>() == 32usize);
     assert!(core::mem::align_of::<ExVersionString>() == 1usize);
     assert!(core::mem::offset_of!(ExVersionString, version) == 0usize);

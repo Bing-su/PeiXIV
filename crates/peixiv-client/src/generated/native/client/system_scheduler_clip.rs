@@ -18,7 +18,6 @@ pub struct InstanceContentTextClipData {
     pub duration: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<InstanceContentTextClipData>() == 28usize);
     assert!(core::mem::align_of::<InstanceContentTextClipData>() == 4usize);
     assert!(core::mem::offset_of!(InstanceContentTextClipData, id) == 0usize);

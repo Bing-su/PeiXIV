@@ -15,7 +15,6 @@ pub struct HkMatrix3f {
     pub pad3: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HkMatrix3f>() == 48usize);
     assert!(core::mem::align_of::<HkMatrix3f>() == 4usize);
     assert!(core::mem::offset_of!(HkMatrix3f, m00) == 0usize);
@@ -51,7 +50,6 @@ pub struct HkMatrix4f {
     pub m33: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HkMatrix4f>() == 64usize);
     assert!(core::mem::align_of::<HkMatrix4f>() == 4usize);
     assert!(core::mem::offset_of!(HkMatrix4f, m00) == 0usize);

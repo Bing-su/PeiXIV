@@ -1,17 +1,13 @@
 use std::collections::BTreeSet;
 use std::error::Error;
 use std::fs::{self, File};
-use std::io::{self, Read, Write};
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
-use std::thread;
-
-use bytes::Bytes;
+use std::process::Command;
 
 use crate::module::{GENERATED_HEADER, Module};
 
 pub(crate) enum Destination<'a> {
-    Stdout,
     Directory(&'a Path),
     Check(&'a Path),
 }
@@ -20,18 +16,7 @@ impl Destination<'_> {
     pub(crate) fn emit(self, root: &Module) -> Result<(), Box<dyn Error>> {
         match self {
             Self::Directory(path) => write_directory(root, path),
-            Self::Check(path) if path.is_dir() => check_directory(root, path),
-            Self::Check(path) => {
-                let generated = render_inline(root)?;
-                let existing = Bytes::from(fs::read(path).map_err(|err| {
-                    format!("could not read generated file {}: {err}", path.display())
-                })?);
-                if generated != existing {
-                    return Err(format!("generated bindings differ from {}", path.display()).into());
-                }
-                Ok(())
-            }
-            Self::Stdout => Ok(io::stdout().lock().write_all(&render_inline(root)?)?),
+            Self::Check(path) => check_directory(root, path),
         }
     }
 }
@@ -92,10 +77,15 @@ fn verify_managed_files(directory: &Path) -> Result<(), Box<dyn Error>> {
 }
 
 fn check_directory(root: &Module, destination: &Path) -> Result<(), Box<dyn Error>> {
+    let existing = files(destination).map_err(|err| {
+        format!(
+            "could not read generated directory {}: {err}",
+            destination.display()
+        )
+    })?;
     let staging = tempfile::tempdir()?;
     render(root, staging.path())?;
     let expected = files(staging.path())?;
-    let existing = files(destination)?;
     if let Some(path) = expected.difference(&existing).next() {
         return Err(format!(
             "missing generated file {}",
@@ -151,32 +141,4 @@ fn files(directory: &Path) -> io::Result<BTreeSet<PathBuf>> {
         }
     }
     Ok(paths)
-}
-
-fn render_inline(root: &Module) -> Result<Bytes, Box<dyn Error>> {
-    let tokens = root.inline();
-    let source = tokens.to_string();
-    syn::parse2::<syn::File>(tokens)?;
-    let mut formatter = Command::new("rustfmt")
-        .args(["--edition", "2024"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .map_err(|err| format!("could not start rustfmt: {err}"))?;
-    let mut input = formatter
-        .stdin
-        .take()
-        .ok_or("could not open rustfmt stdin")?;
-
-    // Drain formatter stdout while writing stdin so neither pipe can block the other.
-    let (output, written) = thread::scope(|scope| {
-        let writer = scope.spawn(move || input.write_all(source.as_bytes()));
-        (formatter.wait_with_output(), writer.join())
-    });
-    let output = output?;
-    if !output.status.success() {
-        return Err(format!("rustfmt exited with {}", output.status).into());
-    }
-    written.map_err(|_panic| "rustfmt input worker panicked")??;
-    Ok(Bytes::from(output.stdout))
 }

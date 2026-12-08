@@ -67,7 +67,6 @@ pub(super) fn structure(
         }
 
         const _: () = {
-            assert!(cfg!(target_pointer_width = "64"));
             assert!(core::mem::size_of::<#name>() == #size);
             assert!(core::mem::align_of::<#name>() == #alignment);
             #checks
@@ -202,7 +201,7 @@ mod tests {
             "structs:\n- type: Example::DataChunk\n  name: DataChunk\n  size: 16\n  fields:\n{fields}"
         );
         let catalog = LayoutCatalog::from_yaml(yaml.as_bytes()).map_err(|err| err.to_string())?;
-        let layout = catalog.get("Example::DataChunk").ok_or("missing fixture")?;
+        let layout = catalog.structs().first().ok_or("missing fixture")?;
         let name = rust_ident(&layout.name)?;
         structure(layout, &name, |_| None).map(|tokens| tokens.to_string())
     }

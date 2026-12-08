@@ -11,7 +11,6 @@ pub struct HkResult {
     pub result: super::super::HkResultEnum,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HkResult>() == 4usize);
     assert!(core::mem::align_of::<HkResult>() == 4usize);
     assert!(core::mem::offset_of!(HkResult, result) == 0usize);

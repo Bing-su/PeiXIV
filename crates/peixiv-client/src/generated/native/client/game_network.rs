@@ -120,7 +120,6 @@ pub struct ActorCastPacket {
     _padding_1e: [core::mem::MaybeUninit<u8>; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ActorCastPacket>() == 32usize);
     assert!(core::mem::align_of::<ActorCastPacket>() == 4usize);
     assert!(core::mem::offset_of!(ActorCastPacket, spell_id) == 0usize);
@@ -142,7 +141,6 @@ pub struct StatusEffect {
     pub source_object_id: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<StatusEffect>() == 12usize);
     assert!(core::mem::align_of::<StatusEffect>() == 4usize);
     assert!(core::mem::offset_of!(StatusEffect, status_id) == 0usize);
@@ -158,7 +156,6 @@ pub struct ContentsFinderNotificationPacket {
     _padding_1e: [core::mem::MaybeUninit<u8>; 10usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ContentsFinderNotificationPacket>() == 40usize);
     assert!(core::mem::align_of::<ContentsFinderNotificationPacket>() == 2usize);
     assert!(core::mem::offset_of!(ContentsFinderNotificationPacket, queue_state) == 0usize);
@@ -208,7 +205,6 @@ pub struct CrossRealmListing {
     _padding_188: [core::mem::MaybeUninit<u8>; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CrossRealmListing>() == 400usize);
     assert!(core::mem::align_of::<CrossRealmListing>() == 8usize);
     assert!(core::mem::offset_of!(CrossRealmListing, listing_id) == 0usize);
@@ -245,7 +241,6 @@ pub struct ClientGameNetworkFateRewardPacketItemReward {
     pub amount: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClientGameNetworkFateRewardPacketItemReward>() == 8usize);
     assert!(core::mem::align_of::<ClientGameNetworkFateRewardPacketItemReward>() == 4usize);
     assert!(core::mem::offset_of!(ClientGameNetworkFateRewardPacketItemReward, item_id) == 0usize);
@@ -259,7 +254,6 @@ pub struct HouseInfoEntry {
     pub owner_name: [core::ffi::c_char; 32usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HouseInfoEntry>() == 40usize);
     assert!(core::mem::align_of::<HouseInfoEntry>() == 4usize);
     assert!(core::mem::offset_of!(HouseInfoEntry, house_price) == 0usize);
@@ -277,7 +271,6 @@ pub struct InventoryItemCurrencyPacket {
     pub item_id: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<InventoryItemCurrencyPacket>() == 20usize);
     assert!(core::mem::align_of::<InventoryItemCurrencyPacket>() == 4usize);
     assert!(core::mem::offset_of!(InventoryItemCurrencyPacket, context_id) == 0usize);
@@ -296,7 +289,6 @@ pub struct InventoryItemSymbolicPacket {
     pub target_slot: u16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<InventoryItemSymbolicPacket>() == 16usize);
     assert!(core::mem::align_of::<InventoryItemSymbolicPacket>() == 4usize);
     assert!(core::mem::offset_of!(InventoryItemSymbolicPacket, context_id) == 0usize);
@@ -316,7 +308,6 @@ pub struct InviteResultPacket {
     pub name: [core::ffi::c_char; 32usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<InviteResultPacket>() == 48usize);
     assert!(core::mem::align_of::<InviteResultPacket>() == 8usize);
     assert!(core::mem::offset_of!(InviteResultPacket, content_id) == 0usize);
@@ -335,7 +326,6 @@ pub struct MapEffectPacket {
     _padding_9: [core::mem::MaybeUninit<u8>; 7usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MapEffectPacket>() == 16usize);
     assert!(core::mem::align_of::<MapEffectPacket>() == 4usize);
     assert!(core::mem::offset_of!(MapEffectPacket, event_id) == 0usize);
@@ -356,7 +346,6 @@ pub struct PrepareZoningPacket {
     _padding_e: [core::mem::MaybeUninit<u8>; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<PrepareZoningPacket>() == 16usize);
     assert!(core::mem::align_of::<PrepareZoningPacket>() == 4usize);
     assert!(core::mem::offset_of!(PrepareZoningPacket, log_message_id) == 0usize);
@@ -381,7 +370,6 @@ pub struct QueueUpdatePacket {
     pub content_finder_conditions: [u32; 5usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<QueueUpdatePacket>() == 40usize);
     assert!(core::mem::align_of::<QueueUpdatePacket>() == 8usize);
     assert!(core::mem::offset_of!(QueueUpdatePacket, queue_state) == 0usize);
@@ -402,7 +390,6 @@ pub struct ServerIpcSegmentHeader {
     pub timestamp: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ServerIpcSegmentHeader>() == 16usize);
     assert!(core::mem::align_of::<ServerIpcSegmentHeader>() == 4usize);
     assert!(core::mem::offset_of!(ServerIpcSegmentHeader, magic) == 0usize);
@@ -417,7 +404,6 @@ pub struct SpectatorListPacket {
     _padding_21: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<SpectatorListPacket>() == 36usize);
     assert!(core::mem::align_of::<SpectatorListPacket>() == 4usize);
     assert!(core::mem::offset_of!(SpectatorListPacket, spectator_ids) == 0usize);
@@ -434,7 +420,6 @@ pub struct TofuRealTimeUpdatePacket {
     _padding_12: [core::mem::MaybeUninit<u8>; 46usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TofuRealTimeUpdatePacket>() == 64usize);
     assert!(core::mem::align_of::<TofuRealTimeUpdatePacket>() == 4usize);
     assert!(core::mem::offset_of!(TofuRealTimeUpdatePacket, checksum) == 0usize);
@@ -473,7 +458,6 @@ pub struct ZoneInitPacket {
     pub penalty_timestamps: [i32; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ZoneInitPacket>() == 136usize);
     assert!(core::mem::align_of::<ZoneInitPacket>() == 4usize);
     assert!(core::mem::offset_of!(ZoneInitPacket, server_id) == 0usize);

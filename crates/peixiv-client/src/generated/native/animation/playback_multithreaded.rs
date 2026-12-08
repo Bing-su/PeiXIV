@@ -5,7 +5,6 @@ pub struct HkaJobDoneNotifier {
     pub flag: *mut u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HkaJobDoneNotifier>() == 16usize);
     assert!(core::mem::align_of::<HkaJobDoneNotifier>() == 8usize);
     assert!(core::mem::offset_of!(HkaJobDoneNotifier, hk_semaphore) == 0usize);

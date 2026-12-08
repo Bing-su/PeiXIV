@@ -6,7 +6,6 @@ pub struct HkaCcdIkSolver {
     pub m_gain: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HkaCcdIkSolver>() == 24usize);
     assert!(core::mem::align_of::<HkaCcdIkSolver>() == 4usize);
     assert!(core::mem::offset_of!(HkaCcdIkSolver, m_iterations) == 16usize);

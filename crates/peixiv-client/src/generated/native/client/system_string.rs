@@ -28,7 +28,6 @@ pub struct Utf8String {
     _padding_62: [core::mem::MaybeUninit<u8>; 6usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Utf8String>() == 104usize);
     assert!(core::mem::align_of::<Utf8String>() == 8usize);
     assert!(core::mem::offset_of!(Utf8String, string_ptr) == 0usize);

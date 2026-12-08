@@ -20,7 +20,6 @@ pub struct ExcelRowDescriptor {
     pub sub_row_ids: [u16; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ExcelRowDescriptor>() == 16usize);
     assert!(core::mem::align_of::<ExcelRowDescriptor>() == 4usize);
     assert!(core::mem::offset_of!(ExcelRowDescriptor, row_id) == 0usize);

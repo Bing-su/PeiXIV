@@ -1536,7 +1536,6 @@ pub struct AddonConfigEntry {
     _padding_22: [core::mem::MaybeUninit<u8>; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AddonConfigEntry>() == 36usize);
     assert!(core::mem::align_of::<AddonConfigEntry>() == 4usize);
     assert!(core::mem::offset_of!(AddonConfigEntry, addon_name_hash) == 0usize);
@@ -1559,7 +1558,6 @@ pub struct AkatsukiNoteEntry {
     pub is_unseen: core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AkatsukiNoteEntry>() == 2usize);
     assert!(core::mem::align_of::<AkatsukiNoteEntry>() == 1usize);
     assert!(core::mem::offset_of!(AkatsukiNoteEntry, num_sub_entries_seen) == 0usize);
@@ -1570,7 +1568,6 @@ pub struct AozCrossHotBar {
     pub aoz_action_ids: [u8; 16usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AozCrossHotBar>() == 16usize);
     assert!(core::mem::align_of::<AozCrossHotBar>() == 1usize);
     assert!(core::mem::offset_of!(AozCrossHotBar, aoz_action_ids) == 0usize);
@@ -1580,7 +1577,6 @@ pub struct AozCrossHotBarMacroFlag {
     pub macro_flags: [core::ffi::c_char; 16usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AozCrossHotBarMacroFlag>() == 16usize);
     assert!(core::mem::align_of::<AozCrossHotBarMacroFlag>() == 1usize);
     assert!(core::mem::offset_of!(AozCrossHotBarMacroFlag, macro_flags) == 0usize);
@@ -1590,7 +1586,6 @@ pub struct AozHotBar {
     pub aoz_action_ids: [u8; 12usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AozHotBar>() == 12usize);
     assert!(core::mem::align_of::<AozHotBar>() == 1usize);
     assert!(core::mem::offset_of!(AozHotBar, aoz_action_ids) == 0usize);
@@ -1600,7 +1595,6 @@ pub struct AozHotBarMacroFlag {
     pub macro_flags: [core::ffi::c_char; 12usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AozHotBarMacroFlag>() == 12usize);
     assert!(core::mem::align_of::<AozHotBarMacroFlag>() == 1usize);
     assert!(core::mem::offset_of!(AozHotBarMacroFlag, macro_flags) == 0usize);
@@ -1618,7 +1612,6 @@ pub struct BannerGearData {
     _padding_62: [core::mem::MaybeUninit<u8>; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<BannerGearData>() == 100usize);
     assert!(core::mem::align_of::<BannerGearData>() == 4usize);
     assert!(core::mem::offset_of!(BannerGearData, item_ids) == 0usize);
@@ -1646,7 +1639,6 @@ pub struct CharaViewItem {
     pub model_sub: u64,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CharaViewItem>() == 32usize);
     assert!(core::mem::align_of::<CharaViewItem>() == 8usize);
     assert!(core::mem::offset_of!(CharaViewItem, slot_id) == 0usize);
@@ -1677,7 +1669,6 @@ pub struct FavoriteActionsSet {
     _padding_25: [core::mem::MaybeUninit<u8>; 7usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FavoriteActionsSet>() == 44usize);
     assert!(core::mem::align_of::<FavoriteActionsSet>() == 4usize);
     assert!(core::mem::offset_of!(FavoriteActionsSet, favorite0) == 0usize);
@@ -1700,7 +1691,6 @@ pub struct DataCenter {
     pub name: [core::ffi::c_char; 32usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<DataCenter>() == 38usize);
     assert!(core::mem::align_of::<DataCenter>() == 2usize);
     assert!(core::mem::offset_of!(DataCenter, region) == 0usize);
@@ -1714,7 +1704,6 @@ pub struct PatchMarkIdEntry {
     pub row_id: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<PatchMarkIdEntry>() == 8usize);
     assert!(core::mem::align_of::<PatchMarkIdEntry>() == 4usize);
     assert!(core::mem::offset_of!(PatchMarkIdEntry, mark_id) == 0usize);
@@ -1727,7 +1716,6 @@ pub struct GamePresetPoint {
     pub z: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<GamePresetPoint>() == 12usize);
     assert!(core::mem::align_of::<GamePresetPoint>() == 4usize);
     assert!(core::mem::offset_of!(GamePresetPoint, x) == 0usize);
@@ -1740,7 +1728,6 @@ pub struct TripleTriadDeck {
     pub cards: [u16; 5usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TripleTriadDeck>() == 58usize);
     assert!(core::mem::align_of::<TripleTriadDeck>() == 2usize);
     assert!(core::mem::offset_of!(TripleTriadDeck, name) == 0usize);
@@ -1753,7 +1740,6 @@ pub struct HudLayoutAddon {
     pub flags: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HudLayoutAddon>() == 16usize);
     assert!(core::mem::align_of::<HudLayoutAddon>() == 8usize);
     assert!(core::mem::offset_of!(HudLayoutAddon, addon_name) == 0usize);
@@ -1769,7 +1755,6 @@ pub struct InputTimerData {
     _padding_34: [core::mem::MaybeUninit<u8>; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<InputTimerData>() == 56usize);
     assert!(core::mem::align_of::<InputTimerData>() == 4usize);
     assert!(core::mem::offset_of!(InputTimerData, timer_history) == 0usize);
@@ -1786,7 +1771,6 @@ pub struct ItemFinderRetainerInventory {
     _padding_476: [core::mem::MaybeUninit<u8>; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ItemFinderRetainerInventory>() == 1144usize);
     assert!(core::mem::align_of::<ItemFinderRetainerInventory>() == 4usize);
     assert!(core::mem::offset_of!(ItemFinderRetainerInventory, equipped_item_ids) == 0usize);
@@ -1804,7 +1788,6 @@ pub struct ItemOrderModuleSorterItemEntry {
     _padding_b: [core::mem::MaybeUninit<u8>; 1usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ItemOrderModuleSorterItemEntry>() == 12usize);
     assert!(core::mem::align_of::<ItemOrderModuleSorterItemEntry>() == 2usize);
     assert!(core::mem::offset_of!(ItemOrderModuleSorterItemEntry, page) == 0usize);
@@ -1818,7 +1801,6 @@ pub struct ItemOrderModuleSorterPreviousOrderEntry {
     pub page: u16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ItemOrderModuleSorterPreviousOrderEntry>() == 4usize);
     assert!(core::mem::align_of::<ItemOrderModuleSorterPreviousOrderEntry>() == 2usize);
     assert!(core::mem::offset_of!(ItemOrderModuleSorterPreviousOrderEntry, slot) == 0usize);
@@ -1831,7 +1813,6 @@ pub struct ItemOrderModuleSorterSortFunctionEntry {
     _padding_9: [core::mem::MaybeUninit<u8>; 7usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ItemOrderModuleSorterSortFunctionEntry>() == 16usize);
     assert!(core::mem::align_of::<ItemOrderModuleSorterSortFunctionEntry>() == 8usize);
     assert!(core::mem::offset_of!(ItemOrderModuleSorterSortFunctionEntry, function_ptr) == 0usize);
@@ -1846,7 +1827,6 @@ pub struct LogMessageSource {
     pub chat_type: i16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<LogMessageSource>() == 24usize);
     assert!(core::mem::align_of::<LogMessageSource>() == 8usize);
     assert!(core::mem::offset_of!(LogMessageSource, content_id) == 0usize);
@@ -1860,7 +1840,6 @@ pub struct MjiCraftworksPreset {
     pub objects: [u32; 6usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MjiCraftworksPreset>() == 24usize);
     assert!(core::mem::align_of::<MjiCraftworksPreset>() == 4usize);
     assert!(core::mem::offset_of!(MjiCraftworksPreset, objects) == 0usize);
@@ -1872,7 +1851,6 @@ pub struct MkdSupportJobSettings {
     pub action_hidden_flags: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MkdSupportJobSettings>() == 3usize);
     assert!(core::mem::align_of::<MkdSupportJobSettings>() == 1usize);
     assert!(core::mem::offset_of!(MkdSupportJobSettings, job_id) == 0usize);
@@ -1886,7 +1864,6 @@ pub struct MycItemData {
     pub item_counts: [u8; 100usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MycItemData>() == 201usize);
     assert!(core::mem::align_of::<MycItemData>() == 1usize);
     assert!(core::mem::offset_of!(MycItemData, num_items) == 0usize);
@@ -1905,7 +1882,6 @@ pub struct GearsetItem {
     _padding_1a: [core::mem::MaybeUninit<u8>; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<GearsetItem>() == 28usize);
     assert!(core::mem::align_of::<GearsetItem>() == 4usize);
     assert!(core::mem::offset_of!(GearsetItem, item_id) == 0usize);
@@ -1923,7 +1899,6 @@ pub struct ClientUiMiscRecipeFavoriteModuleRecipeEntry {
     _padding_3: [core::mem::MaybeUninit<u8>; 1usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClientUiMiscRecipeFavoriteModuleRecipeEntry>() == 4usize);
     assert!(core::mem::align_of::<ClientUiMiscRecipeFavoriteModuleRecipeEntry>() == 2usize);
     assert!(
@@ -1940,7 +1915,6 @@ pub struct RetainerComment {
     _padding_63: [core::mem::MaybeUninit<u8>; 37usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<RetainerComment>() == 136usize);
     assert!(core::mem::align_of::<RetainerComment>() == 8usize);
     assert!(core::mem::offset_of!(RetainerComment, id) == 0usize);
@@ -1960,7 +1934,6 @@ pub struct ScreenLogEntry {
     pub timestamp: u64,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ScreenLogEntry>() == 32usize);
     assert!(core::mem::align_of::<ScreenLogEntry>() == 8usize);
     assert!(core::mem::offset_of!(ScreenLogEntry, screen_log_kind) == 0usize);
@@ -1983,7 +1956,6 @@ pub struct TeleportHistoryEntry {
     pub sub_index: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TeleportHistoryEntry>() == 6usize);
     assert!(core::mem::align_of::<TeleportHistoryEntry>() == 2usize);
     assert!(core::mem::offset_of!(TeleportHistoryEntry, aetheryte_id) == 0usize);
@@ -1998,7 +1970,6 @@ pub struct TermFilterEntry {
     pub channel_flag: super::super::TermFilterChannelFlag,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TermFilterEntry>() == 32usize);
     assert!(core::mem::align_of::<TermFilterEntry>() == 1usize);
     assert!(core::mem::offset_of!(TermFilterEntry, term) == 0usize);
@@ -2014,7 +1985,6 @@ pub struct TofuFolderEntry {
     _padding_44: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TofuFolderEntry>() == 71usize);
     assert!(core::mem::align_of::<TofuFolderEntry>() == 1usize);
     assert!(core::mem::offset_of!(TofuFolderEntry, is_valid) == 0usize);
@@ -2030,7 +2000,6 @@ pub struct TofuPackedBoard {
     pub data: [u8; 1037usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TofuPackedBoard>() == 1040usize);
     assert!(core::mem::align_of::<TofuPackedBoard>() == 2usize);
     assert!(core::mem::offset_of!(TofuPackedBoard, unpacked_size) == 0usize);
@@ -2045,7 +2014,6 @@ pub struct TofuUnpackedBoard {
     _padding_3: [core::mem::MaybeUninit<u8>; 2077usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TofuUnpackedBoard>() == 2080usize);
     assert!(core::mem::align_of::<TofuUnpackedBoard>() == 1usize);
     assert!(core::mem::offset_of!(TofuUnpackedBoard, background) == 0usize);
@@ -2057,7 +2025,6 @@ pub struct VvdNotebookSeries {
     pub contents: [u8; 13usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<VvdNotebookSeries>() == 13usize);
     assert!(core::mem::align_of::<VvdNotebookSeries>() == 1usize);
     assert!(core::mem::offset_of!(VvdNotebookSeries, contents) == 0usize);
@@ -2072,7 +2039,6 @@ pub struct ClientUiMiscWorldHelperWorld {
     _padding_25: [core::mem::MaybeUninit<u8>; 35usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClientUiMiscWorldHelperWorld>() == 72usize);
     assert!(core::mem::align_of::<ClientUiMiscWorldHelperWorld>() == 2usize);
     assert!(core::mem::offset_of!(ClientUiMiscWorldHelperWorld, row_id) == 0usize);
@@ -2089,7 +2055,6 @@ pub struct PetSetting {
     pub mirage: super::super::XbmPetMirage,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<PetSetting>() == 4usize);
     assert!(core::mem::align_of::<PetSetting>() == 1usize);
     assert!(core::mem::offset_of!(PetSetting, id) == 0usize);

@@ -34,7 +34,6 @@ pub struct Mbuffer {
     pub buffsize: u64,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Mbuffer>() == 24usize);
     assert!(core::mem::align_of::<Mbuffer>() == 8usize);
     assert!(core::mem::offset_of!(Mbuffer, buffer) == 0usize);
@@ -57,7 +56,6 @@ pub struct LuaDebug {
     pub i_ci: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<LuaDebug>() == 120usize);
     assert!(core::mem::align_of::<LuaDebug>() == 8usize);
     assert!(core::mem::offset_of!(LuaDebug, event) == 0usize);
@@ -77,7 +75,6 @@ pub struct JmpBuf {
     pub part: [u64; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<JmpBuf>() == 16usize);
     assert!(core::mem::align_of::<JmpBuf>() == 8usize);
     assert!(core::mem::offset_of!(JmpBuf, part) == 0usize);

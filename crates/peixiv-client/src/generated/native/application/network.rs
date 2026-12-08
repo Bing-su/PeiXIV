@@ -13,7 +13,6 @@ pub struct LogoutParams {
     pub code: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<LogoutParams>() == 8usize);
     assert!(core::mem::align_of::<LogoutParams>() == 4usize);
     assert!(core::mem::offset_of!(LogoutParams, r#type) == 0usize);

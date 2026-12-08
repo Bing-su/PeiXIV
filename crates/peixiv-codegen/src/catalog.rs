@@ -167,6 +167,8 @@ fn enum_entry(layout: &EnumLayout, native_name: Option<&str>) -> TokenStream {
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
+
     use peixiv_codegen::layout::LayoutCatalog;
 
     use super::generate;
@@ -188,23 +190,29 @@ structs:
   - {type: 'Example::Flags*', name: Flags, offset: 16}
 ";
         let catalog = LayoutCatalog::from_yaml(yaml.as_bytes())?;
+        let directory = tempfile::tempdir()?;
         let [native, layouts] = generate(&catalog);
-        let native = native.inline().to_string();
-        let layouts = layouts.inline().to_string();
+        native.write_to(&directory.path().join("native"))?;
+        layouts.write_to(&directory.path().join("layouts"))?;
+        let wrappers = fs::read_to_string(directory.path().join("native/example/mod.rs"))?;
+        let native_fields = fs::read_to_string(directory.path().join("native/example/nested.rs"))?;
+        let enum_layouts = fs::read_to_string(directory.path().join("layouts/enums/part_000.rs"))?;
 
-        assert!(native.contains("repr (transparent)"));
-        assert!(native.contains("pub struct Flags (pub u64)"));
-        assert!(native.contains("ALL : Self = Self (18446744073709551615)"));
-        assert!(native.contains("pub r#type : [super :: super :: Flags ; 2usize]"));
-        assert!(native.contains("pub flags : * mut super :: super :: Flags"));
-        assert!(!native.contains("pub struct TooWide"));
-        assert!(layouts.contains("Example::TooWide"));
-        assert!(layouts.contains("native_type : Some (\"Flags\")"));
+        assert!(wrappers.contains("repr (transparent)"));
+        assert!(wrappers.contains("pub struct Flags (pub u64)"));
+        assert!(wrappers.contains("ALL : Self = Self (18446744073709551615)"));
+        assert!(native_fields.contains("pub r#type : [super :: super :: Flags ; 2usize]"));
+        assert!(native_fields.contains("pub flags : * mut super :: super :: Flags"));
+        assert!(!wrappers.contains("pub struct TooWide"));
+        assert!(enum_layouts.contains("Example::TooWide"));
+        assert!(enum_layouts.contains("native_type : Some (\"Flags\")"));
+        assert!(enum_layouts.contains("native_type : None"));
         Ok(())
     }
 
     #[test]
-    fn includes_metadata_when_native_layout_is_unavailable() {
+    fn includes_metadata_when_native_layout_is_unavailable()
+    -> Result<(), Box<dyn std::error::Error>> {
         let yaml = r"
 enums:
 - {type: Example::State, name: State, namespace: Example, underlying: int, flags: false, values: {A: 1}}
@@ -220,20 +228,28 @@ structs:
   fields:
   - {type: int, name: Value, offset: 0}
 ";
-        let catalog = LayoutCatalog::from_yaml(yaml.as_bytes()).unwrap();
+        let catalog = LayoutCatalog::from_yaml(yaml.as_bytes())?;
+        let directory = tempfile::tempdir()?;
         let [native, layouts] = generate(&catalog);
-        let native = native.inline();
-        let layouts = layouts.inline();
-        let tokens = quote::quote! { #native #layouts };
-        syn::parse2::<syn::File>(tokens.clone()).unwrap();
-        let output = tokens.to_string();
+        native.write_to(&directory.path().join("native"))?;
+        layouts.write_to(&directory.path().join("layouts"))?;
+        let native = fs::read_to_string(directory.path().join("native/unnamespaced.rs"))?;
+        let structs = fs::read_to_string(directory.path().join("layouts/structs/part_000.rs"))?;
+        let enums = fs::read_to_string(directory.path().join("layouts/enums/part_000.rs"))?;
 
-        assert!(output.contains("pub struct Alpha"));
-        assert!(!output.contains("pub struct Zed"));
-        assert!(output.find("Example::Alpha").unwrap() < output.find("Example::Zed").unwrap());
-        assert!(output.contains("Example::State"));
-        assert!(output.contains("offset : 8u32"));
-        assert!(output.contains("has_vtable : true"));
-        assert!(output.contains("native_type : None"));
+        assert!(native.contains("pub struct Alpha"));
+        assert!(!native.contains("pub struct Zed"));
+        let alpha = structs
+            .find("Example::Alpha")
+            .ok_or("missing layout for Alpha")?;
+        let zed = structs
+            .find("Example::Zed")
+            .ok_or("missing layout for Zed")?;
+        assert!(alpha < zed);
+        assert!(enums.contains("Example::State"));
+        assert!(structs.contains("offset : 8u32"));
+        assert!(structs.contains("has_vtable : true"));
+        assert!(structs.contains("native_type : None"));
+        Ok(())
     }
 }

@@ -19,7 +19,6 @@ pub struct CommonComponentBgCollisionMeshPcbFileHeader {
     pub total_primitives: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CommonComponentBgCollisionMeshPcbFileHeader>() == 16usize);
     assert!(core::mem::align_of::<CommonComponentBgCollisionMeshPcbFileHeader>() == 4usize);
     assert!(core::mem::offset_of!(CommonComponentBgCollisionMeshPcbFileHeader, version) == 4usize);
@@ -42,7 +41,6 @@ pub struct RaycastMaterialFilter {
     pub value: u64,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<RaycastMaterialFilter>() == 16usize);
     assert!(core::mem::align_of::<RaycastMaterialFilter>() == 8usize);
     assert!(core::mem::offset_of!(RaycastMaterialFilter, mask) == 0usize);

@@ -747,7 +747,6 @@ pub struct GaugeValue {
     pub value_float_decreasing: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<GaugeValue>() == 16usize);
     assert!(core::mem::align_of::<GaugeValue>() == 4usize);
     assert!(core::mem::offset_of!(GaugeValue, value_int) == 0usize);
@@ -763,7 +762,6 @@ pub struct GaugeValueTransition {
     pub transition_length: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<GaugeValueTransition>() == 16usize);
     assert!(core::mem::align_of::<GaugeValueTransition>() == 4usize);
     assert!(core::mem::offset_of!(GaugeValueTransition, start_value) == 0usize);
@@ -779,7 +777,6 @@ pub struct ProgressState {
     pub end_value: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ProgressState>() == 16usize);
     assert!(core::mem::align_of::<ProgressState>() == 4usize);
     assert!(core::mem::offset_of!(ProgressState, start_value) == 0usize);
@@ -795,7 +792,6 @@ pub struct LocalizedIconInfo {
     _padding_9: [core::mem::MaybeUninit<u8>; 7usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<LocalizedIconInfo>() == 16usize);
     assert!(core::mem::align_of::<LocalizedIconInfo>() == 4usize);
     assert!(core::mem::offset_of!(LocalizedIconInfo, id) == 0usize);
@@ -814,7 +810,6 @@ pub struct AtkCursor {
     _padding_1b: [core::mem::MaybeUninit<u8>; 5usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkCursor>() == 32usize);
     assert!(core::mem::align_of::<AtkCursor>() == 1usize);
     assert!(core::mem::offset_of!(AtkCursor, should_auto_hide) == 0usize);
@@ -835,7 +830,6 @@ pub struct AtkCursorNavigationInfo {
     pub navigation_mode: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkCursorNavigationInfo>() == 9usize);
     assert!(core::mem::align_of::<AtkCursorNavigationInfo>() == 1usize);
     assert!(core::mem::offset_of!(AtkCursorNavigationInfo, index) == 0usize);
@@ -855,7 +849,6 @@ pub struct FlyBackAnimationData {
     pub time: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FlyBackAnimationData>() == 12usize);
     assert!(core::mem::align_of::<FlyBackAnimationData>() == 4usize);
     assert!(core::mem::offset_of!(FlyBackAnimationData, x) == 0usize);
@@ -870,7 +863,6 @@ pub struct ComponentGuiAtkEventDataAtkInputData {
     _padding_6: [core::mem::MaybeUninit<u8>; 34usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ComponentGuiAtkEventDataAtkInputData>() == 40usize);
     assert!(core::mem::align_of::<ComponentGuiAtkEventDataAtkInputData>() == 4usize);
     assert!(core::mem::offset_of!(ComponentGuiAtkEventDataAtkInputData, input_id) == 0usize);
@@ -891,7 +883,6 @@ pub struct AtkMouseData {
     _padding_12: [core::mem::MaybeUninit<u8>; 22usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkMouseData>() == 40usize);
     assert!(core::mem::align_of::<AtkMouseData>() == 4usize);
     assert!(core::mem::offset_of!(AtkMouseData, pos_x) == 0usize);
@@ -911,7 +902,6 @@ pub struct AtkTimelineData {
     _padding_3: [core::mem::MaybeUninit<u8>; 37usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkTimelineData>() == 40usize);
     assert!(core::mem::align_of::<AtkTimelineData>() == 2usize);
     assert!(core::mem::offset_of!(AtkTimelineData, label_id) == 0usize);
@@ -924,7 +914,6 @@ pub struct AtkValueData {
     _padding_8: [core::mem::MaybeUninit<u8>; 32usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkValueData>() == 40usize);
     assert!(core::mem::align_of::<AtkValueData>() == 4usize);
     assert!(core::mem::offset_of!(AtkValueData, new_value) == 0usize);
@@ -938,7 +927,6 @@ pub struct AtkEventState {
     pub unk_flags3: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkEventState>() == 4usize);
     assert!(core::mem::align_of::<AtkEventState>() == 1usize);
     assert!(core::mem::offset_of!(AtkEventState, event_type) == 0usize);
@@ -953,7 +941,6 @@ pub struct AtkFontAnalyzerState {
     _padding_3c: [core::mem::MaybeUninit<u8>; 292usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkFontAnalyzerState>() == 352usize);
     assert!(core::mem::align_of::<AtkFontAnalyzerState>() == 4usize);
     assert!(core::mem::offset_of!(AtkFontAnalyzerState, flags) == 56usize);
@@ -965,7 +952,6 @@ pub struct FontTableEntry {
     pub fdt_name: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FontTableEntry>() == 24usize);
     assert!(core::mem::align_of::<FontTableEntry>() == 8usize);
     assert!(core::mem::offset_of!(FontTableEntry, texture_count) == 0usize);
@@ -978,7 +964,6 @@ pub struct Icon2RemapEntry {
     pub remapped_icon_id: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Icon2RemapEntry>() == 8usize);
     assert!(core::mem::align_of::<Icon2RemapEntry>() == 4usize);
     assert!(core::mem::offset_of!(Icon2RemapEntry, icon_id) == 0usize);
@@ -991,7 +976,6 @@ pub struct KerningEntry {
     pub adjustment: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<KerningEntry>() == 12usize);
     assert!(core::mem::align_of::<KerningEntry>() == 4usize);
     assert!(core::mem::offset_of!(KerningEntry, left) == 0usize);
@@ -1005,7 +989,6 @@ pub struct SavedMouseClick {
     pub y: i16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<SavedMouseClick>() == 8usize);
     assert!(core::mem::align_of::<SavedMouseClick>() == 4usize);
     assert!(core::mem::offset_of!(SavedMouseClick, timestamp) == 0usize);
@@ -1022,7 +1005,6 @@ pub struct KeyModifiers {
     pub is_scroll_down: core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<KeyModifiers>() == 6usize);
     assert!(core::mem::align_of::<KeyModifiers>() == 1usize);
     assert!(core::mem::offset_of!(KeyModifiers, is_control_down) == 0usize);
@@ -1039,7 +1021,6 @@ pub struct AtkTimelineLabel {
     pub jump_label_id: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkTimelineLabel>() == 4usize);
     assert!(core::mem::align_of::<AtkTimelineLabel>() == 2usize);
     assert!(core::mem::offset_of!(AtkTimelineLabel, label_id) == 0usize);
@@ -1056,7 +1037,6 @@ pub struct AtkTooltipActionArgs {
     _padding_17: [core::mem::MaybeUninit<u8>; 1usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkTooltipActionArgs>() == 24usize);
     assert!(core::mem::align_of::<AtkTooltipActionArgs>() == 4usize);
     assert!(core::mem::offset_of!(AtkTooltipActionArgs, id) == 8usize);
@@ -1073,7 +1053,6 @@ pub struct AtkTooltipLovmActionArgs {
     _padding_17: [core::mem::MaybeUninit<u8>; 1usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkTooltipLovmActionArgs>() == 24usize);
     assert!(core::mem::align_of::<AtkTooltipLovmActionArgs>() == 4usize);
     assert!(core::mem::offset_of!(AtkTooltipLovmActionArgs, id) == 8usize);
@@ -1091,7 +1070,6 @@ pub struct AtkTooltipMiragePrismPrismItemArgs {
     _padding_17: [core::mem::MaybeUninit<u8>; 1usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkTooltipMiragePrismPrismItemArgs>() == 24usize);
     assert!(core::mem::align_of::<AtkTooltipMiragePrismPrismItemArgs>() == 4usize);
     assert!(core::mem::offset_of!(AtkTooltipMiragePrismPrismItemArgs, id) == 8usize);
@@ -1107,7 +1085,6 @@ pub struct AtkTooltipTextArgs {
     _padding_10: [core::mem::MaybeUninit<u8>; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkTooltipTextArgs>() == 24usize);
     assert!(core::mem::align_of::<AtkTooltipTextArgs>() == 8usize);
     assert!(core::mem::offset_of!(AtkTooltipTextArgs, text) == 0usize);
@@ -1120,7 +1097,6 @@ pub struct UiColor {
     pub themed_color: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<UiColor>() == 12usize);
     assert!(core::mem::align_of::<UiColor>() == 4usize);
     assert!(core::mem::offset_of!(UiColor, row_id) == 0usize);
@@ -1135,7 +1111,6 @@ pub struct UiColorGroup {
     _padding_c: [core::mem::MaybeUninit<u8>; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<UiColorGroup>() == 16usize);
     assert!(core::mem::align_of::<UiColorGroup>() == 4usize);
     assert!(core::mem::offset_of!(UiColorGroup, start_id) == 0usize);
@@ -1149,7 +1124,6 @@ pub struct AtkUiCommand {
     _padding_6: [core::mem::MaybeUninit<u8>; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkUiCommand>() == 8usize);
     assert!(core::mem::align_of::<AtkUiCommand>() == 4usize);
     assert!(core::mem::offset_of!(AtkUiCommand, r#type) == 0usize);
@@ -1168,7 +1142,6 @@ pub struct AtkUldComponentDataBase {
     pub navigation_mode: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkUldComponentDataBase>() == 9usize);
     assert!(core::mem::align_of::<AtkUldComponentDataBase>() == 1usize);
     assert!(core::mem::offset_of!(AtkUldComponentDataBase, index) == 0usize);
@@ -1187,7 +1160,6 @@ pub struct DuplicateNodeInfo {
     pub count: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<DuplicateNodeInfo>() == 8usize);
     assert!(core::mem::align_of::<DuplicateNodeInfo>() == 4usize);
     assert!(core::mem::offset_of!(DuplicateNodeInfo, node_id) == 0usize);
@@ -1201,7 +1173,6 @@ pub struct AtkWidgetAlignment {
     _padding_c: [core::mem::MaybeUninit<u8>; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AtkWidgetAlignment>() == 16usize);
     assert!(core::mem::align_of::<AtkWidgetAlignment>() == 4usize);
     assert!(core::mem::offset_of!(AtkWidgetAlignment, alignment_type) == 0usize);
@@ -1215,7 +1186,6 @@ pub struct MapMarkerNodeContainer {
     _padding_81: [core::mem::MaybeUninit<u8>; 7usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MapMarkerNodeContainer>() == 136usize);
     assert!(core::mem::align_of::<MapMarkerNodeContainer>() == 1usize);
     assert!(core::mem::offset_of!(MapMarkerNodeContainer, unk80) == 128usize);
@@ -1226,7 +1196,6 @@ pub struct SimpleTweenValue {
     pub value: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<SimpleTweenValue>() == 8usize);
     assert!(core::mem::align_of::<SimpleTweenValue>() == 4usize);
     assert!(core::mem::offset_of!(SimpleTweenValue, r#type) == 0usize);

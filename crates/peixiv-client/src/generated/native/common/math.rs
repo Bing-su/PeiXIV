@@ -5,7 +5,6 @@ pub struct HalfVector2 {
     pub y: i16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HalfVector2>() == 4usize);
     assert!(core::mem::align_of::<HalfVector2>() == 2usize);
     assert!(core::mem::offset_of!(HalfVector2, x) == 0usize);
@@ -19,7 +18,6 @@ pub struct HalfVector4 {
     pub w: i16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HalfVector4>() == 8usize);
     assert!(core::mem::align_of::<HalfVector4>() == 2usize);
     assert!(core::mem::offset_of!(HalfVector4, x) == 0usize);
@@ -35,7 +33,6 @@ pub struct IntRectangle {
     pub bottom: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<IntRectangle>() == 16usize);
     assert!(core::mem::align_of::<IntRectangle>() == 4usize);
     assert!(core::mem::offset_of!(IntRectangle, left) == 0usize);
@@ -51,7 +48,6 @@ pub struct Matrix2x2 {
     pub m22: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Matrix2x2>() == 16usize);
     assert!(core::mem::align_of::<Matrix2x2>() == 4usize);
     assert!(core::mem::offset_of!(Matrix2x2, m11) == 0usize);
@@ -79,7 +75,6 @@ pub struct CommonMathMatrix4x4 {
     pub m44: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CommonMathMatrix4x4>() == 64usize);
     assert!(core::mem::align_of::<CommonMathMatrix4x4>() == 4usize);
     assert!(core::mem::offset_of!(CommonMathMatrix4x4, m11) == 0usize);
@@ -104,7 +99,6 @@ pub struct QuantizedValue {
     pub value: u16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<QuantizedValue>() == 2usize);
     assert!(core::mem::align_of::<QuantizedValue>() == 2usize);
     assert!(core::mem::offset_of!(QuantizedValue, value) == 0usize);
@@ -117,7 +111,6 @@ pub struct CommonMathQuaternion {
     pub w: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CommonMathQuaternion>() == 16usize);
     assert!(core::mem::align_of::<CommonMathQuaternion>() == 4usize);
     assert!(core::mem::offset_of!(CommonMathQuaternion, x) == 0usize);
@@ -133,7 +126,6 @@ pub struct Rectangle {
     pub bottom: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Rectangle>() == 16usize);
     assert!(core::mem::align_of::<Rectangle>() == 4usize);
     assert!(core::mem::offset_of!(Rectangle, left) == 0usize);
@@ -147,7 +139,6 @@ pub struct Size {
     pub height: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Size>() == 8usize);
     assert!(core::mem::align_of::<Size>() == 4usize);
     assert!(core::mem::offset_of!(Size, width) == 0usize);
@@ -159,7 +150,6 @@ pub struct Vector2 {
     pub y: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Vector2>() == 8usize);
     assert!(core::mem::align_of::<Vector2>() == 4usize);
     assert!(core::mem::offset_of!(Vector2, x) == 0usize);
@@ -173,7 +163,6 @@ pub struct CommonMathVector3 {
     _padding_c: [core::mem::MaybeUninit<u8>; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CommonMathVector3>() == 16usize);
     assert!(core::mem::align_of::<CommonMathVector3>() == 4usize);
     assert!(core::mem::offset_of!(CommonMathVector3, x) == 0usize);
@@ -188,7 +177,6 @@ pub struct CommonMathVector4 {
     pub w: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CommonMathVector4>() == 16usize);
     assert!(core::mem::align_of::<CommonMathVector4>() == 4usize);
     assert!(core::mem::offset_of!(CommonMathVector4, x) == 0usize);

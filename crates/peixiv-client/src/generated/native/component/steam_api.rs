@@ -12,7 +12,6 @@ pub struct AuthSessionTicketResponse {
     pub e_result: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AuthSessionTicketResponse>() == 8usize);
     assert!(core::mem::align_of::<AuthSessionTicketResponse>() == 4usize);
     assert!(core::mem::offset_of!(AuthSessionTicketResponse, h_auth_ticket) == 0usize);

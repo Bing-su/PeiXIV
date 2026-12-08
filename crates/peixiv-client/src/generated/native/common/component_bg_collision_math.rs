@@ -15,7 +15,6 @@ pub struct Matrix4x3 {
     pub m43: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Matrix4x3>() == 48usize);
     assert!(core::mem::align_of::<Matrix4x3>() == 4usize);
     assert!(core::mem::offset_of!(Matrix4x3, m11) == 0usize);

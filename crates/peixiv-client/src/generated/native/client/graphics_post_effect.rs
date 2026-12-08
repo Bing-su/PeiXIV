@@ -50,7 +50,6 @@ pub struct QualityMode {
     _padding_11: [core::mem::MaybeUninit<u8>; 7usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<QualityMode>() == 24usize);
     assert!(core::mem::align_of::<QualityMode>() == 8usize);
     assert!(core::mem::offset_of!(QualityMode, value) == 0usize);
@@ -68,7 +67,6 @@ pub struct RenderSettings {
     pub sharpness: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<RenderSettings>() == 28usize);
     assert!(core::mem::align_of::<RenderSettings>() == 4usize);
     assert!(core::mem::offset_of!(RenderSettings, optimal_width) == 0usize);
@@ -93,7 +91,6 @@ pub struct Settings {
     _padding_24: [core::mem::MaybeUninit<u8>; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Settings>() == 44usize);
     assert!(core::mem::align_of::<Settings>() == 4usize);
     assert!(core::mem::offset_of!(Settings, output_width) == 0usize);
@@ -126,7 +123,6 @@ pub struct PostEffectDepthOfFieldParameters {
     pub previous_range_scale: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<PostEffectDepthOfFieldParameters>() == 52usize);
     assert!(core::mem::align_of::<PostEffectDepthOfFieldParameters>() == 4usize);
     assert!(

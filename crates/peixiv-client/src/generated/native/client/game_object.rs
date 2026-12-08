@@ -134,7 +134,6 @@ pub struct GameObjectId {
     _padding_5: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<GameObjectId>() == 8usize);
     assert!(core::mem::align_of::<GameObjectId>() == 4usize);
     assert!(core::mem::offset_of!(GameObjectId, object_id) == 0usize);
@@ -146,7 +145,6 @@ pub struct HousingObjectId {
     pub r#type: super::super::HousingObjectType,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HousingObjectId>() == 4usize);
     assert!(core::mem::align_of::<HousingObjectId>() == 2usize);
     assert!(core::mem::offset_of!(HousingObjectId, entry_id) == 0usize);

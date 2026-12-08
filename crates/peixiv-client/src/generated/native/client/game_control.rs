@@ -150,7 +150,6 @@ pub struct InputManager {
     _padding_49: [core::mem::MaybeUninit<u8>; 23usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<InputManager>() == 96usize);
     assert!(core::mem::align_of::<InputManager>() == 4usize);
     assert!(core::mem::offset_of!(InputManager, mouse_button_hold_state_raw) == 40usize);
@@ -171,7 +170,6 @@ pub struct SpectatorSpot {
     pub dir_v: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<SpectatorSpot>() == 20usize);
     assert!(core::mem::align_of::<SpectatorSpot>() == 4usize);
     assert!(core::mem::offset_of!(SpectatorSpot, x) == 0usize);

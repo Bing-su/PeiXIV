@@ -85,7 +85,6 @@ pub struct BozjaState {
     _padding_d0: [core::mem::MaybeUninit<u8>; 32usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<BozjaState>() == 240usize);
     assert!(core::mem::align_of::<BozjaState>() == 4usize);
     assert!(core::mem::offset_of!(BozjaState, current_experience) == 0usize);
@@ -103,7 +102,6 @@ pub struct MapEffectItem {
     _padding_b: [core::mem::MaybeUninit<u8>; 1usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MapEffectItem>() == 12usize);
     assert!(core::mem::align_of::<MapEffectItem>() == 4usize);
     assert!(core::mem::offset_of!(MapEffectItem, layout_id) == 0usize);
@@ -118,7 +116,6 @@ pub struct InventorySlot {
     _padding_6: [core::mem::MaybeUninit<u8>; 6usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<InventorySlot>() == 12usize);
     assert!(core::mem::align_of::<InventorySlot>() == 2usize);
     assert!(core::mem::offset_of!(InventorySlot, item_id) == 4usize);
@@ -129,7 +126,6 @@ pub struct DeepDungeonChestInfo {
     pub room_index: i8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<DeepDungeonChestInfo>() == 2usize);
     assert!(core::mem::align_of::<DeepDungeonChestInfo>() == 1usize);
     assert!(core::mem::offset_of!(DeepDungeonChestInfo, chest_type) == 0usize);
@@ -142,7 +138,6 @@ pub struct DeepDungeonPartyInfo {
     _padding_5: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<DeepDungeonPartyInfo>() == 8usize);
     assert!(core::mem::align_of::<DeepDungeonPartyInfo>() == 4usize);
     assert!(core::mem::offset_of!(DeepDungeonPartyInfo, entity_id) == 0usize);
@@ -157,7 +152,6 @@ pub struct AllResultStruct {
     pub player_name: [core::ffi::c_char; 32usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AllResultStruct>() == 40usize);
     assert!(core::mem::align_of::<AllResultStruct>() == 2usize);
     assert!(core::mem::offset_of!(AllResultStruct, world_id) == 0usize);
@@ -175,7 +169,6 @@ pub struct FishDataStruct {
     pub total_points: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FishDataStruct>() == 16usize);
     assert!(core::mem::align_of::<FishDataStruct>() == 4usize);
     assert!(core::mem::offset_of!(FishDataStruct, item_id) == 0usize);
@@ -205,7 +198,6 @@ pub struct OccultCrescentState {
     _padding_98: [core::mem::MaybeUninit<u8>; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<OccultCrescentState>() == 156usize);
     assert!(core::mem::align_of::<OccultCrescentState>() == 4usize);
     assert!(core::mem::offset_of!(OccultCrescentState, support_job_experience) == 0usize);

@@ -6,7 +6,6 @@ pub struct PreloadActionTmbInfo {
     _padding_c: [core::mem::MaybeUninit<u8>; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<PreloadActionTmbInfo>() == 16usize);
     assert!(core::mem::align_of::<PreloadActionTmbInfo>() == 8usize);
     assert!(core::mem::offset_of!(PreloadActionTmbInfo, key) == 0usize);

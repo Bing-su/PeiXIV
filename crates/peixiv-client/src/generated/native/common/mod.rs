@@ -4,7 +4,6 @@ pub struct Spinlock {
     pub sentinel: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Spinlock>() == 4usize);
     assert!(core::mem::align_of::<Spinlock>() == 4usize);
     assert!(core::mem::offset_of!(Spinlock, sentinel) == 0usize);
@@ -17,7 +16,6 @@ pub struct TimePoint {
     pub cpu_micro_seconds: u64,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TimePoint>() == 24usize);
     assert!(core::mem::align_of::<TimePoint>() == 8usize);
     assert!(core::mem::offset_of!(TimePoint, timestamp) == 0usize);

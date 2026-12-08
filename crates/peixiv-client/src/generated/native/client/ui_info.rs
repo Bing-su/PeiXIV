@@ -161,7 +161,6 @@ pub struct CrossRealmMember {
     _padding_64: [core::mem::MaybeUninit<u8>; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CrossRealmMember>() == 104usize);
     assert!(core::mem::align_of::<CrossRealmMember>() == 8usize);
     assert!(core::mem::offset_of!(CrossRealmMember, content_id) == 16usize);
@@ -185,7 +184,6 @@ pub struct BlockedCharacter {
     _padding_19: [core::mem::MaybeUninit<u8>; 7usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<BlockedCharacter>() == 32usize);
     assert!(core::mem::align_of::<BlockedCharacter>() == 8usize);
     assert!(core::mem::offset_of!(BlockedCharacter, name) == 0usize);
@@ -198,7 +196,6 @@ pub struct ClientUiInfoInfoProxyCatalogSearchEntry {
     pub count: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClientUiInfoInfoProxyCatalogSearchEntry>() == 8usize);
     assert!(core::mem::align_of::<ClientUiInfoInfoProxyCatalogSearchEntry>() == 4usize);
     assert!(core::mem::offset_of!(ClientUiInfoInfoProxyCatalogSearchEntry, item_id) == 0usize);
@@ -212,7 +209,6 @@ pub struct CharacterIndex {
     _padding_c: [core::mem::MaybeUninit<u8>; 20usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CharacterIndex>() == 32usize);
     assert!(core::mem::align_of::<CharacterIndex>() == 8usize);
     assert!(core::mem::offset_of!(CharacterIndex, content_id) == 0usize);
@@ -230,7 +226,6 @@ pub struct ContentMemberData {
     _padding_e: [core::mem::MaybeUninit<u8>; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ContentMemberData>() == 16usize);
     assert!(core::mem::align_of::<ContentMemberData>() == 4usize);
     assert!(core::mem::offset_of!(ContentMemberData, entity_id) == 0usize);
@@ -248,7 +243,6 @@ pub struct ClassJobEntry {
     pub level: u16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClassJobEntry>() == 4usize);
     assert!(core::mem::align_of::<ClassJobEntry>() == 2usize);
     assert!(core::mem::offset_of!(ClassJobEntry, class_job_id) == 0usize);
@@ -264,7 +258,6 @@ pub struct DetailUpdateData {
     _padding_d3: [core::mem::MaybeUninit<u8>; 5usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<DetailUpdateData>() == 216usize);
     assert!(core::mem::align_of::<DetailUpdateData>() == 8usize);
     assert!(core::mem::offset_of!(DetailUpdateData, online_status_mask) == 0usize);
@@ -283,7 +276,6 @@ pub struct ClientUiInfoInfoProxyFreeCompanyRankData {
     _padding_33: [core::mem::MaybeUninit<u8>; 37usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClientUiInfoInfoProxyFreeCompanyRankData>() == 88usize);
     assert!(core::mem::align_of::<ClientUiInfoInfoProxyFreeCompanyRankData>() == 2usize);
     assert!(core::mem::offset_of!(ClientUiInfoInfoProxyFreeCompanyRankData, permissions) == 0usize);
@@ -300,7 +292,6 @@ pub struct NameBuffer {
     pub value: [core::ffi::c_char; 64usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<NameBuffer>() == 64usize);
     assert!(core::mem::align_of::<NameBuffer>() == 1usize);
     assert!(core::mem::offset_of!(NameBuffer, value) == 0usize);
@@ -311,7 +302,6 @@ pub struct ItemAttachment {
     pub count: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ItemAttachment>() == 8usize);
     assert!(core::mem::align_of::<ItemAttachment>() == 4usize);
     assert!(core::mem::offset_of!(ItemAttachment, item_id) == 0usize);
@@ -325,7 +315,6 @@ pub struct ClientUiInfoInfoProxyLinkshellEntry {
     _padding_14: [core::mem::MaybeUninit<u8>; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClientUiInfoInfoProxyLinkshellEntry>() == 24usize);
     assert!(core::mem::align_of::<ClientUiInfoInfoProxyLinkshellEntry>() == 8usize);
     assert!(core::mem::offset_of!(ClientUiInfoInfoProxyLinkshellEntry, id) == 0usize);

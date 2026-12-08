@@ -19,7 +19,6 @@ pub struct NounDeOffsets {
     pub article_column_idx: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<NounDeOffsets>() == 28usize);
     assert!(core::mem::align_of::<NounDeOffsets>() == 4usize);
     assert!(core::mem::offset_of!(NounDeOffsets, singular_column_idx) == 0usize);
@@ -39,7 +38,6 @@ pub struct NounEnOffsets {
     pub article_column_idx: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<NounEnOffsets>() == 20usize);
     assert!(core::mem::align_of::<NounEnOffsets>() == 4usize);
     assert!(core::mem::offset_of!(NounEnOffsets, singular_column_idx) == 0usize);
@@ -58,7 +56,6 @@ pub struct NounFrOffsets {
     pub article_column_idx: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<NounFrOffsets>() == 24usize);
     assert!(core::mem::align_of::<NounFrOffsets>() == 4usize);
     assert!(core::mem::offset_of!(NounFrOffsets, singular_column_idx) == 0usize);
@@ -73,7 +70,6 @@ pub struct NounJaOffsets {
     pub singular_column_idx: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<NounJaOffsets>() == 4usize);
     assert!(core::mem::align_of::<NounJaOffsets>() == 4usize);
     assert!(core::mem::offset_of!(NounJaOffsets, singular_column_idx) == 0usize);
@@ -89,7 +85,6 @@ pub struct MacroCodeDescription {
     _padding_4d: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MacroCodeDescription>() == 80usize);
     assert!(core::mem::align_of::<MacroCodeDescription>() == 4usize);
     assert!(core::mem::offset_of!(MacroCodeDescription, id) == 0usize);

@@ -96,7 +96,6 @@ pub struct AllianceListMemberNumberArray {
     _padding_19: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AllianceListMemberNumberArray>() == 28usize);
     assert!(core::mem::align_of::<AllianceListMemberNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(AllianceListMemberNumberArray, current_health_percent) == 0usize);
@@ -111,7 +110,6 @@ pub struct AllianceListGroupStringArray {
     pub member_names: [*mut core::ffi::c_char; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AllianceListGroupStringArray>() == 72usize);
     assert!(core::mem::align_of::<AllianceListGroupStringArray>() == 8usize);
     assert!(core::mem::offset_of!(AllianceListGroupStringArray, header) == 0usize);
@@ -126,7 +124,6 @@ pub struct AreaMapNumberArray {
     _padding_10: [core::mem::MaybeUninit<u8>; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AreaMapNumberArray>() == 24usize);
     assert!(core::mem::align_of::<AreaMapNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(AreaMapNumberArray, x) == 0usize);
@@ -140,7 +137,6 @@ pub struct ArmouryBoardStringArray {
     pub selected_category_name: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ArmouryBoardStringArray>() == 408usize);
     assert!(core::mem::align_of::<ArmouryBoardStringArray>() == 8usize);
     assert!(core::mem::offset_of!(ArmouryBoardStringArray, item_names) == 0usize);
@@ -152,7 +148,6 @@ pub struct BlackListNumberArray {
     _padding_4: [core::mem::MaybeUninit<u8>; 28usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<BlackListNumberArray>() == 32usize);
     assert!(core::mem::align_of::<BlackListNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(BlackListNumberArray, black_list_count) == 0usize);
@@ -164,7 +159,6 @@ pub struct BlackListStringArray {
     pub notes: [*mut core::ffi::c_char; 200usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<BlackListStringArray>() == 4800usize);
     assert!(core::mem::align_of::<BlackListStringArray>() == 8usize);
     assert!(core::mem::offset_of!(BlackListStringArray, player_names) == 0usize);
@@ -185,7 +179,6 @@ pub struct BuddyNumberArray {
     _padding_24: [core::mem::MaybeUninit<u8>; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<BuddyNumberArray>() == 40usize);
     assert!(core::mem::align_of::<BuddyNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(BuddyNumberArray, current_exp) == 0usize);
@@ -209,7 +202,6 @@ pub struct BuddyStringArray {
     pub exp: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<BuddyStringArray>() == 64usize);
     assert!(core::mem::align_of::<BuddyStringArray>() == 8usize);
     assert!(core::mem::offset_of!(BuddyStringArray, buddy_name) == 0usize);
@@ -230,7 +222,6 @@ pub struct CastBarArrayData {
     _padding_d: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CastBarArrayData>() == 16usize);
     assert!(core::mem::align_of::<CastBarArrayData>() == 4usize);
     assert!(core::mem::offset_of!(CastBarArrayData, entity_id) == 0usize);
@@ -243,7 +234,6 @@ pub struct CastBarEnemyStringArray {
     pub cast_bar_strings: [*mut core::ffi::c_char; 10usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CastBarEnemyStringArray>() == 80usize);
     assert!(core::mem::align_of::<CastBarEnemyStringArray>() == 8usize);
     assert!(core::mem::offset_of!(CastBarEnemyStringArray, cast_bar_strings) == 0usize);
@@ -259,7 +249,6 @@ pub struct CastBarNumberArray {
     _padding_15: [core::mem::MaybeUninit<u8>; 7usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CastBarNumberArray>() == 28usize);
     assert!(core::mem::align_of::<CastBarNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(CastBarNumberArray, cast_icon_id) == 0usize);
@@ -273,7 +262,6 @@ pub struct CastBarStringArray {
     pub cast_name: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CastBarStringArray>() == 8usize);
     assert!(core::mem::align_of::<CastBarStringArray>() == 8usize);
     assert!(core::mem::offset_of!(CastBarStringArray, cast_name) == 0usize);
@@ -285,7 +273,6 @@ pub struct CharacterItemsStringArray {
     pub displayed_item_level_text: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CharacterItemsStringArray>() == 216usize);
     assert!(core::mem::align_of::<CharacterItemsStringArray>() == 8usize);
     assert!(core::mem::offset_of!(CharacterItemsStringArray, item_names) == 0usize);
@@ -300,7 +287,6 @@ pub struct ChatLog2ChatMessageNumberArray {
     _padding_5: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ChatLog2ChatMessageNumberArray>() == 8usize);
     assert!(core::mem::align_of::<ChatLog2ChatMessageNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(ChatLog2ChatMessageNumberArray, message_index) == 0usize);
@@ -317,7 +303,6 @@ pub struct ChatLogChatTabNumberArray {
     pub total_message_count: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ChatLogChatTabNumberArray>() == 28usize);
     assert!(core::mem::align_of::<ChatLogChatTabNumberArray>() == 4usize);
     assert!(
@@ -342,7 +327,6 @@ pub struct ChatLogStringArray {
     _padding_40: [core::mem::MaybeUninit<u8>; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ChatLogStringArray>() == 72usize);
     assert!(core::mem::align_of::<ChatLogStringArray>() == 8usize);
     assert!(core::mem::offset_of!(ChatLogStringArray, tab1_visible_chat_text) == 8usize);
@@ -358,7 +342,6 @@ pub struct CommonCurrenciesStringArray {
     pub self_repair_dark_matter_text: [*mut core::ffi::c_char; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CommonCurrenciesStringArray>() == 88usize);
     assert!(core::mem::align_of::<CommonCurrenciesStringArray>() == 8usize);
     assert!(core::mem::offset_of!(CommonCurrenciesStringArray, gil_text) == 0usize);
@@ -379,7 +362,6 @@ pub struct ConfigSystemNumberArray {
     _padding_4: [core::mem::MaybeUninit<u8>; 96usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ConfigSystemNumberArray>() == 100usize);
     assert!(core::mem::align_of::<ConfigSystemNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(ConfigSystemNumberArray, fps) == 0usize);
@@ -390,7 +372,6 @@ pub struct ConfigSystemStringArray {
     pub immersive_gamepack_warning_label: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ConfigSystemStringArray>() == 16usize);
     assert!(core::mem::align_of::<ConfigSystemStringArray>() == 8usize);
     assert!(core::mem::offset_of!(ConfigSystemStringArray, fps_text) == 0usize);
@@ -404,7 +385,6 @@ pub struct CrossWorldSyncshellMemberStringArray {
     pub homeworld: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CrossWorldSyncshellMemberStringArray>() == 16usize);
     assert!(core::mem::align_of::<CrossWorldSyncshellMemberStringArray>() == 8usize);
     assert!(core::mem::offset_of!(CrossWorldSyncshellMemberStringArray, player_name) == 0usize);
@@ -420,7 +400,6 @@ pub struct EnemyListNumberArray {
     _padding_14: [core::mem::MaybeUninit<u8>; 192usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<EnemyListNumberArray>() == 212usize);
     assert!(core::mem::align_of::<EnemyListNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(EnemyListNumberArray, unk0) == 0usize);
@@ -441,7 +420,6 @@ pub struct EnemyListEnemyNumberArray {
     _padding_15: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<EnemyListEnemyNumberArray>() == 24usize);
     assert!(core::mem::align_of::<EnemyListEnemyNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(EnemyListEnemyNumberArray, remaining_hp_percent) == 0usize);
@@ -457,7 +435,6 @@ pub struct EnemyListEnemyStringArray {
     pub castname: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<EnemyListEnemyStringArray>() == 16usize);
     assert!(core::mem::align_of::<EnemyListEnemyStringArray>() == 8usize);
     assert!(core::mem::offset_of!(EnemyListEnemyStringArray, enemy_name) == 0usize);
@@ -469,7 +446,6 @@ pub struct FreeCompanyMemoStringArray {
     pub since: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FreeCompanyMemoStringArray>() == 16usize);
     assert!(core::mem::align_of::<FreeCompanyMemoStringArray>() == 8usize);
     assert!(core::mem::offset_of!(FreeCompanyMemoStringArray, memo) == 0usize);
@@ -482,7 +458,6 @@ pub struct GearSetListStringArray {
     pub gear_set_names: [*mut core::ffi::c_char; 100usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<GearSetListStringArray>() == 888usize);
     assert!(core::mem::align_of::<GearSetListStringArray>() == 8usize);
     assert!(core::mem::offset_of!(GearSetListStringArray, count_text) == 0usize);
@@ -497,7 +472,6 @@ pub struct Hud2ColorNumberArray {
     pub r: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Hud2ColorNumberArray>() == 4usize);
     assert!(core::mem::align_of::<Hud2ColorNumberArray>() == 1usize);
     assert!(core::mem::offset_of!(Hud2ColorNumberArray, a) == 0usize);
@@ -557,7 +531,6 @@ pub struct HudNumberArray {
     pub chain_count: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HudNumberArray>() == 652usize);
     assert!(core::mem::align_of::<HudNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(HudNumberArray, current_health) == 0usize);
@@ -620,7 +593,6 @@ pub struct HudStringArray {
     pub combat_type_indicator: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HudStringArray>() == 576usize);
     assert!(core::mem::align_of::<HudStringArray>() == 8usize);
     assert!(core::mem::offset_of!(HudStringArray, local_player_name) == 0usize);
@@ -645,7 +617,6 @@ pub struct InventoryBuddyStringArray {
     _padding_468: [core::mem::MaybeUninit<u8>; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<InventoryBuddyStringArray>() == 1136usize);
     assert!(core::mem::align_of::<InventoryBuddyStringArray>() == 8usize);
     assert!(core::mem::offset_of!(InventoryBuddyStringArray, used_slots_text) == 0usize);
@@ -659,7 +630,6 @@ pub struct ItemDye {
     pub r: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ItemDye>() == 4usize);
     assert!(core::mem::align_of::<ItemDye>() == 1usize);
     assert!(core::mem::offset_of!(ItemDye, dye_flags) == 0usize);
@@ -675,7 +645,6 @@ pub struct ItemFlag {
     pub mirage_flag: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ItemFlag>() == 4usize);
     assert!(core::mem::align_of::<ItemFlag>() == 1usize);
     assert!(core::mem::offset_of!(ItemFlag, item_type) == 0usize);
@@ -690,7 +659,6 @@ pub struct InventoryKeyItemFlagsNumberArray {
     pub unk_flags1: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<InventoryKeyItemFlagsNumberArray>() == 4usize);
     assert!(core::mem::align_of::<InventoryKeyItemFlagsNumberArray>() == 1usize);
     assert!(core::mem::offset_of!(InventoryKeyItemFlagsNumberArray, stack_count) == 0usize);
@@ -708,7 +676,6 @@ pub struct InventoryRetainerStringArray {
     pub tab_labels: [*mut core::ffi::c_char; 6usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<InventoryRetainerStringArray>() == 1336usize);
     assert!(core::mem::align_of::<InventoryRetainerStringArray>() == 8usize);
     assert!(core::mem::offset_of!(InventoryRetainerStringArray, item_names) == 0usize);
@@ -730,7 +697,6 @@ pub struct InventoryStringArray {
     pub page_used_slots_text: [*mut core::ffi::c_char; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<InventoryStringArray>() == 2592usize);
     assert!(core::mem::align_of::<InventoryStringArray>() == 8usize);
     assert!(core::mem::offset_of!(InventoryStringArray, item_names) == 0usize);
@@ -750,7 +716,6 @@ pub struct LetterLetterNumberArray {
     pub message_status: super::super::LetterLetterMessageStatus,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<LetterLetterNumberArray>() == 4usize);
     assert!(core::mem::align_of::<LetterLetterNumberArray>() == 1usize);
     assert!(core::mem::offset_of!(LetterLetterNumberArray, unk_flag3) == 0usize);
@@ -768,7 +733,6 @@ pub struct LetterStringArray {
     pub unclaimed_goods_count_text: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<LetterStringArray>() == 3144usize);
     assert!(core::mem::align_of::<LetterStringArray>() == 8usize);
     assert!(core::mem::offset_of!(LetterStringArray, mail_senders) == 0usize);
@@ -804,7 +768,6 @@ pub struct NamePlateObjectIntArrayData {
     pub entity_id: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<NamePlateObjectIntArrayData>() == 84usize);
     assert!(core::mem::align_of::<NamePlateObjectIntArrayData>() == 4usize);
     assert!(core::mem::offset_of!(NamePlateObjectIntArrayData, name_plate_kind) == 0usize);
@@ -837,7 +800,6 @@ pub struct NamePlateStringArray {
     pub level: [*mut core::ffi::c_char; 50usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<NamePlateStringArray>() == 2400usize);
     assert!(core::mem::align_of::<NamePlateStringArray>() == 8usize);
     assert!(core::mem::offset_of!(NamePlateStringArray, name) == 0usize);
@@ -875,7 +837,6 @@ pub struct PartyListMemberNumberArray {
     pub display_row: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<PartyListMemberNumberArray>() == 172usize);
     assert!(core::mem::align_of::<PartyListMemberNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(PartyListMemberNumberArray, level) == 8usize);
@@ -905,7 +866,6 @@ pub struct PartyListMemberStringArray {
     _padding_68: [core::mem::MaybeUninit<u8>; 80usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<PartyListMemberStringArray>() == 184usize);
     assert!(core::mem::align_of::<PartyListMemberStringArray>() == 8usize);
     assert!(core::mem::offset_of!(PartyListMemberStringArray, group_slot_indicator) == 0usize);
@@ -956,7 +916,6 @@ pub struct ToDoListNumberArray {
     _padding_310: [core::mem::MaybeUninit<u8>; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ToDoListNumberArray>() == 792usize);
     assert!(core::mem::align_of::<ToDoListNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(ToDoListNumberArray, hide_duty_list) == 0usize);
@@ -1022,7 +981,6 @@ pub struct ToDoListStringArray {
     pub readying_duty_text: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ToDoListStringArray>() == 1696usize);
     assert!(core::mem::align_of::<ToDoListStringArray>() == 8usize);
     assert!(core::mem::offset_of!(ToDoListStringArray, queued_duties) == 0usize);
@@ -1058,7 +1016,6 @@ pub struct TradeItem {
     pub stain_flags_and_color: [i32; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TradeItem>() == 24usize);
     assert!(core::mem::align_of::<TradeItem>() == 4usize);
     assert!(core::mem::offset_of!(TradeItem, icon_id) == 0usize);
@@ -1075,7 +1032,6 @@ pub struct TradeStringArray {
     _padding_60: [core::mem::MaybeUninit<u8>; 80usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TradeStringArray>() == 176usize);
     assert!(core::mem::align_of::<TradeStringArray>() == 8usize);
     assert!(core::mem::offset_of!(TradeStringArray, item_names) == 0usize);

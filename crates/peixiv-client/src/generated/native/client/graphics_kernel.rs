@@ -132,7 +132,6 @@ pub struct ClientGraphicsKernelDeviceCallbackManagerEntry {
     pub context: i64,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClientGraphicsKernelDeviceCallbackManagerEntry>() == 16usize);
     assert!(core::mem::align_of::<ClientGraphicsKernelDeviceCallbackManagerEntry>() == 8usize);
     assert!(
@@ -149,7 +148,6 @@ pub struct ResourceEntry {
     pub id: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ResourceEntry>() == 8usize);
     assert!(core::mem::align_of::<ResourceEntry>() == 4usize);
     assert!(core::mem::offset_of!(ResourceEntry, slot) == 0usize);
@@ -161,7 +159,6 @@ pub struct ClientGraphicsKernelRenderCommand {
     pub r#type: super::super::RenderCommandType,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClientGraphicsKernelRenderCommand>() == 4usize);
     assert!(core::mem::align_of::<ClientGraphicsKernelRenderCommand>() == 4usize);
     assert!(core::mem::offset_of!(ClientGraphicsKernelRenderCommand, r#type) == 0usize);
@@ -186,7 +183,6 @@ pub struct RenderCommandClearDepth {
     _padding_3c: [core::mem::MaybeUninit<u8>; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<RenderCommandClearDepth>() == 64usize);
     assert!(core::mem::align_of::<RenderCommandClearDepth>() == 4usize);
     assert!(core::mem::offset_of!(RenderCommandClearDepth, switch_type) == 0usize);
@@ -211,7 +207,6 @@ pub struct ShaderPass {
     pub pixel_shader: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ShaderPass>() == 8usize);
     assert!(core::mem::align_of::<ShaderPass>() == 4usize);
     assert!(core::mem::offset_of!(ShaderPass, vertex_shader) == 0usize);
@@ -225,7 +220,6 @@ pub struct ConstantSamplerUnknown {
     pub slot: u16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ConstantSamplerUnknown>() == 12usize);
     assert!(core::mem::align_of::<ConstantSamplerUnknown>() == 4usize);
     assert!(core::mem::offset_of!(ConstantSamplerUnknown, crc) == 0usize);
@@ -240,7 +234,6 @@ pub struct MaterialElement {
     pub size: u16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MaterialElement>() == 8usize);
     assert!(core::mem::align_of::<MaterialElement>() == 4usize);
     assert!(core::mem::offset_of!(MaterialElement, crc) == 0usize);
@@ -254,7 +247,6 @@ pub struct TextureMapResult {
     pub data: i64,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TextureMapResult>() == 16usize);
     assert!(core::mem::align_of::<TextureMapResult>() == 8usize);
     assert!(core::mem::offset_of!(TextureMapResult, row_pitch) == 0usize);
@@ -267,7 +259,6 @@ pub struct TextureMipRenderTarget {
     _padding_8: [core::mem::MaybeUninit<u8>; 56usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TextureMipRenderTarget>() == 64usize);
     assert!(core::mem::align_of::<TextureMipRenderTarget>() == 8usize);
     assert!(

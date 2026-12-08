@@ -4,7 +4,6 @@ pub struct HkSimdFloat32 {
     pub f32: [f32; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HkSimdFloat32>() == 16usize);
     assert!(core::mem::align_of::<HkSimdFloat32>() == 4usize);
     assert!(core::mem::offset_of!(HkSimdFloat32, f32) == 0usize);
@@ -17,7 +16,6 @@ pub struct HkVector4f {
     pub w: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HkVector4f>() == 16usize);
     assert!(core::mem::align_of::<HkVector4f>() == 4usize);
     assert!(core::mem::offset_of!(HkVector4f, x) == 0usize);

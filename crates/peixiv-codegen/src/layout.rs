@@ -31,21 +31,6 @@ impl LayoutCatalog {
         Ok(serde_saphyr::from_reader_with_options(reader, options)?)
     }
 
-    /// Looks up a struct by its fully qualified type, such as
-    /// `Component::GUI::AtkResNode`.
-    #[must_use]
-    pub fn get(&self, type_name: &str) -> Option<&StructLayout> {
-        self.structs
-            .iter()
-            .find(|layout| layout.r#type == type_name)
-    }
-
-    /// Looks up an enum by its fully qualified type.
-    #[must_use]
-    pub fn get_enum(&self, type_name: &str) -> Option<&EnumLayout> {
-        self.enums.iter().find(|layout| layout.r#type == type_name)
-    }
-
     #[must_use]
     pub fn structs(&self) -> &[StructLayout] {
         &self.structs
@@ -91,23 +76,6 @@ pub struct StructLayout {
     pub static_members: Vec<StaticMemberLayout>,
     #[serde(default)]
     pub static_member_functions: Vec<MemberFunctionLayout>,
-}
-
-impl StructLayout {
-    /// Returns the directly declared field when its exported name is unique.
-    ///
-    /// Returns `None` if the name is missing or matches multiple fields.
-    #[must_use]
-    pub fn field(&self, name: &str) -> Option<&FieldLayout> {
-        let mut matches = self.fields_named(name);
-        let field = matches.next()?;
-        matches.next().is_none().then_some(field)
-    }
-
-    /// Returns all directly declared fields with this name in export order.
-    pub fn fields_named<'a>(&'a self, name: &str) -> impl Iterator<Item = &'a FieldLayout> {
-        self.fields.iter().filter(move |field| field.name == name)
-    }
 }
 
 /// A directly declared field and its position within the containing structure.

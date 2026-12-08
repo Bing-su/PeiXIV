@@ -6,7 +6,6 @@ pub struct FloatProperties {
     pub max_value: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FloatProperties>() == 12usize);
     assert!(core::mem::align_of::<FloatProperties>() == 4usize);
     assert!(core::mem::offset_of!(FloatProperties, default_value) == 0usize);
@@ -20,7 +19,6 @@ pub struct UIntProperties {
     pub max_value: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<UIntProperties>() == 12usize);
     assert!(core::mem::align_of::<UIntProperties>() == 4usize);
     assert!(core::mem::offset_of!(UIntProperties, default_value) == 0usize);

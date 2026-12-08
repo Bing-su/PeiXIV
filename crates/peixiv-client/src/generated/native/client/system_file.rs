@@ -41,7 +41,6 @@ pub struct SqPackHeader {
     _padding_18: [core::mem::MaybeUninit<u8>; 1000usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<SqPackHeader>() == 1024usize);
     assert!(core::mem::align_of::<SqPackHeader>() == 4usize);
     assert!(core::mem::offset_of!(SqPackHeader, magic) == 0usize);
@@ -77,7 +76,6 @@ pub struct SqPackIndexHeader {
     _padding_3d4: [core::mem::MaybeUninit<u8>; 44usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<SqPackIndexHeader>() == 1024usize);
     assert!(core::mem::align_of::<SqPackIndexHeader>() == 4usize);
     assert!(core::mem::offset_of!(SqPackIndexHeader, size) == 0usize);

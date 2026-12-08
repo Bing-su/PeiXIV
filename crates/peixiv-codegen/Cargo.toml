@@ -6,13 +6,12 @@ repository.workspace = true
 license.workspace = true
 
 [dependencies]
-bytes = "1"
 heck = "0.5"
 proc-macro2 = "1"
 quote = "1"
 serde = { version = "1", features = ["derive"] }
 serde-saphyr = { version = "3", default-features = false, features = ["deserialize"] }
-syn = { version = "3", default-features = false, features = ["full", "parsing"] }
+syn = { version = "3", default-features = false, features = ["parsing"] }
 tempfile = "3"
 thiserror.workspace = true
 usage-rs = "7"

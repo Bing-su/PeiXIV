@@ -53,7 +53,6 @@ pub struct ChangedWeaponData {
     _padding_5: [core::mem::MaybeUninit<u8>; 27usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ChangedWeaponData>() == 32usize);
     assert!(core::mem::align_of::<ChangedWeaponData>() == 2usize);
     assert!(core::mem::offset_of!(ChangedWeaponData, secondary_id) == 0usize);

@@ -131,7 +131,6 @@ pub struct ClientLayoutEngineFileHeader {
     pub num_sections: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClientLayoutEngineFileHeader>() == 12usize);
     assert!(core::mem::align_of::<ClientLayoutEngineFileHeader>() == 4usize);
     assert!(core::mem::offset_of!(ClientLayoutEngineFileHeader, magic) == 0usize);
@@ -146,7 +145,6 @@ pub struct FileLayerGroupHeader {
     pub num_layers: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FileLayerGroupHeader>() == 16usize);
     assert!(core::mem::align_of::<FileLayerGroupHeader>() == 4usize);
     assert!(core::mem::offset_of!(FileLayerGroupHeader, id) == 0usize);
@@ -161,7 +159,6 @@ pub struct FileLayerGroupLayerFilter {
     pub num_list_entries: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FileLayerGroupLayerFilter>() == 12usize);
     assert!(core::mem::align_of::<FileLayerGroupLayerFilter>() == 4usize);
     assert!(core::mem::offset_of!(FileLayerGroupLayerFilter, operation) == 0usize);
@@ -178,7 +175,6 @@ pub struct FileSceneFilter {
     _padding_14: [core::mem::MaybeUninit<u8>; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FileSceneFilter>() == 28usize);
     assert!(core::mem::align_of::<FileSceneFilter>() == 4usize);
     assert!(core::mem::offset_of!(FileSceneFilter, key) == 4usize);
@@ -191,7 +187,6 @@ pub struct FileSceneFilterList {
     pub num_entries: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FileSceneFilterList>() == 8usize);
     assert!(core::mem::align_of::<FileSceneFilterList>() == 4usize);
     assert!(core::mem::offset_of!(FileSceneFilterList, offset_entries) == 0usize);
@@ -213,7 +208,6 @@ pub struct FileSceneGeneral {
     _padding_4d: [core::mem::MaybeUninit<u8>; 11usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FileSceneGeneral>() == 88usize);
     assert!(core::mem::align_of::<FileSceneGeneral>() == 4usize);
     assert!(core::mem::offset_of!(FileSceneGeneral, have_layer_groups) == 0usize);
@@ -238,7 +232,6 @@ pub struct FileSceneHeader {
     _padding_24: [core::mem::MaybeUninit<u8>; 28usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FileSceneHeader>() == 64usize);
     assert!(core::mem::align_of::<FileSceneHeader>() == 4usize);
     assert!(core::mem::offset_of!(FileSceneHeader, offset_embedded_layer_groups) == 0usize);
@@ -264,7 +257,6 @@ pub struct FileSceneTimeline {
     _padding_22: [core::mem::MaybeUninit<u8>; 10usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FileSceneTimeline>() == 44usize);
     assert!(core::mem::align_of::<FileSceneTimeline>() == 4usize);
     assert!(core::mem::offset_of!(FileSceneTimeline, sub_id) == 0usize);
@@ -282,7 +274,6 @@ pub struct FileSceneTimelineInstance {
     pub sub_id: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FileSceneTimelineInstance>() == 8usize);
     assert!(core::mem::align_of::<FileSceneTimelineInstance>() == 4usize);
     assert!(core::mem::offset_of!(FileSceneTimelineInstance, unknown) == 0usize);
@@ -294,7 +285,6 @@ pub struct FileSceneTimelineList {
     pub num_entries: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FileSceneTimelineList>() == 8usize);
     assert!(core::mem::align_of::<FileSceneTimelineList>() == 4usize);
     assert!(core::mem::offset_of!(FileSceneTimelineList, offset_entries) == 0usize);
@@ -306,7 +296,6 @@ pub struct FileSceneTimelineNodeData {
     _padding_1: [core::mem::MaybeUninit<u8>; 7usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FileSceneTimelineNodeData>() == 8usize);
     assert!(core::mem::align_of::<FileSceneTimelineNodeData>() == 1usize);
     assert!(core::mem::offset_of!(FileSceneTimelineNodeData, start) == 0usize);
@@ -317,7 +306,6 @@ pub struct FileSectionHeader {
     pub total_size: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FileSectionHeader>() == 8usize);
     assert!(core::mem::align_of::<FileSectionHeader>() == 4usize);
     assert!(core::mem::offset_of!(FileSectionHeader, magic) == 0usize);
@@ -331,7 +319,6 @@ pub struct Identifier {
     pub instance_key: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Identifier>() == 8usize);
     assert!(core::mem::align_of::<Identifier>() == 4usize);
     assert!(core::mem::offset_of!(Identifier, u0) == 0usize);
@@ -348,7 +335,6 @@ pub struct IndoorFloorLayoutData {
     pub part4: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<IndoorFloorLayoutData>() == 20usize);
     assert!(core::mem::align_of::<IndoorFloorLayoutData>() == 4usize);
     assert!(core::mem::offset_of!(IndoorFloorLayoutData, part0) == 0usize);
@@ -364,7 +350,6 @@ pub struct AnalyticShapeDataKey {
     _padding_8: [core::mem::MaybeUninit<u8>; 12usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AnalyticShapeDataKey>() == 20usize);
     assert!(core::mem::align_of::<AnalyticShapeDataKey>() == 4usize);
     assert!(core::mem::offset_of!(AnalyticShapeDataKey, key) == 4usize);
@@ -376,7 +361,6 @@ pub struct Filter {
     pub cfc_id: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Filter>() == 12usize);
     assert!(core::mem::align_of::<Filter>() == 4usize);
     assert!(core::mem::offset_of!(Filter, key) == 0usize);
@@ -392,7 +376,6 @@ pub struct OutdoorPlotExteriorData {
     _padding_1a: [core::mem::MaybeUninit<u8>; 14usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<OutdoorPlotExteriorData>() == 40usize);
     assert!(core::mem::align_of::<OutdoorPlotExteriorData>() == 2usize);
     assert!(core::mem::offset_of!(OutdoorPlotExteriorData, size) == 0usize);
@@ -406,7 +389,6 @@ pub struct OutdoorPlotFixtureData {
     _padding_3: [core::mem::MaybeUninit<u8>; 37usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<OutdoorPlotFixtureData>() == 40usize);
     assert!(core::mem::align_of::<OutdoorPlotFixtureData>() == 2usize);
     assert!(core::mem::offset_of!(OutdoorPlotFixtureData, fixture_id) == 0usize);
@@ -418,7 +400,6 @@ pub struct RefCountedString {
     pub data: [core::ffi::c_char; 260usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<RefCountedString>() == 264usize);
     assert!(core::mem::align_of::<RefCountedString>() == 4usize);
     assert!(core::mem::offset_of!(RefCountedString, num_refs) == 0usize);

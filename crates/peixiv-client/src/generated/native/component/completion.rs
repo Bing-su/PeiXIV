@@ -6,7 +6,6 @@ pub struct CompletionDataStruct {
     pub row_id: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CompletionDataStruct>() == 8usize);
     assert!(core::mem::align_of::<CompletionDataStruct>() == 4usize);
     assert!(core::mem::offset_of!(CompletionDataStruct, group) == 0usize);

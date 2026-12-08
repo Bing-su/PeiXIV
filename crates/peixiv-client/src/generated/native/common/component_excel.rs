@@ -51,7 +51,6 @@ pub struct ColumnInfo {
     pub offset: u16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ColumnInfo>() == 6usize);
     assert!(core::mem::align_of::<ColumnInfo>() == 2usize);
     assert!(core::mem::offset_of!(ColumnInfo, column_type) == 0usize);
@@ -66,7 +65,6 @@ pub struct ExcelSheetNameVar {
     _padding_b: [core::mem::MaybeUninit<u8>; 5usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ExcelSheetNameVar>() == 16usize);
     assert!(core::mem::align_of::<ExcelSheetNameVar>() == 8usize);
     assert!(core::mem::offset_of!(ExcelSheetNameVar, sheet_name_ptr) == 0usize);

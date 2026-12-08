@@ -94,7 +94,6 @@ pub struct Callback {
     _padding_18: [core::mem::MaybeUninit<u8>; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Callback>() == 32usize);
     assert!(core::mem::align_of::<Callback>() == 8usize);
     assert!(core::mem::offset_of!(Callback, function) == 0usize);

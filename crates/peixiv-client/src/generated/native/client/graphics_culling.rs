@@ -12,7 +12,6 @@ pub struct RenderCallbackJobItem {
     _padding_38: [core::mem::MaybeUninit<u8>; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<RenderCallbackJobItem>() == 64usize);
     assert!(core::mem::align_of::<RenderCallbackJobItem>() == 8usize);
     assert!(core::mem::offset_of!(RenderCallbackJobItem, r#type) == 0usize);

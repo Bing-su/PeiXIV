@@ -44,7 +44,6 @@ pub struct AttributeSetEntry {
     pub index: u16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AttributeSetEntry>() == 4usize);
     assert!(core::mem::align_of::<AttributeSetEntry>() == 2usize);
     assert!(core::mem::offset_of!(AttributeSetEntry, name_offset) == 0usize);
@@ -59,7 +58,6 @@ pub struct ClientSystemResourceHandlePapLoadTableResourceHandleFileHeader {
     pub pap_name_strings_offset: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(
         core::mem::size_of::<ClientSystemResourceHandlePapLoadTableResourceHandleFileHeader>()
             == 16usize
@@ -106,7 +104,6 @@ pub struct ResourceHandleType {
     pub expansion: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ResourceHandleType>() == 4usize);
     assert!(core::mem::align_of::<ResourceHandleType>() == 2usize);
     assert!(core::mem::offset_of!(ResourceHandleType, category) == 0usize);
@@ -125,7 +122,6 @@ pub struct SklpHeader {
     pub slope_offset: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<SklpHeader>() == 32usize);
     assert!(core::mem::align_of::<SklpHeader>() == 4usize);
     assert!(core::mem::offset_of!(SklpHeader, magic) == 0usize);
@@ -147,7 +143,6 @@ pub struct LookAtElement {
     _padding_30: [core::mem::MaybeUninit<u8>; 18usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<LookAtElement>() == 66usize);
     assert!(core::mem::align_of::<LookAtElement>() == 1usize);
     assert!(core::mem::offset_of!(LookAtElement, priority) == 0usize);
@@ -168,7 +163,6 @@ pub struct SkeletonHeader {
     pub connect_bone_ids: [u16; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<SkeletonHeader>() == 48usize);
     assert!(core::mem::align_of::<SkeletonHeader>() == 4usize);
     assert!(core::mem::offset_of!(SkeletonHeader, sklb_magic) == 0usize);
@@ -187,7 +181,6 @@ pub struct TerrainGridCoordinates {
     pub tile_z: i16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TerrainGridCoordinates>() == 4usize);
     assert!(core::mem::align_of::<TerrainGridCoordinates>() == 2usize);
     assert!(core::mem::offset_of!(TerrainGridCoordinates, tile_x) == 0usize);
@@ -204,7 +197,6 @@ pub struct TeraFileHeader {
     _padding_18: [core::mem::MaybeUninit<u8>; 28usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TeraFileHeader>() == 52usize);
     assert!(core::mem::align_of::<TeraFileHeader>() == 4usize);
     assert!(core::mem::offset_of!(TeraFileHeader, version) == 0usize);
@@ -227,7 +219,6 @@ pub struct TexFileHeader {
     pub offsets_to_surfaces: [u32; 13usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TexFileHeader>() == 80usize);
     assert!(core::mem::align_of::<TexFileHeader>() == 4usize);
     assert!(core::mem::offset_of!(TexFileHeader, r#type) == 0usize);

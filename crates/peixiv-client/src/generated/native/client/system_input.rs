@@ -872,7 +872,6 @@ pub struct CursorInputData {
     _padding_2d: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CursorInputData>() == 48usize);
     assert!(core::mem::align_of::<CursorInputData>() == 4usize);
     assert!(core::mem::offset_of!(CursorInputData, position_x) == 0usize);
@@ -935,7 +934,6 @@ pub struct GamepadInputData {
     _padding_194: [core::mem::MaybeUninit<u8>; 184usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<GamepadInputData>() == 588usize);
     assert!(core::mem::align_of::<GamepadInputData>() == 4usize);
     assert!(core::mem::offset_of!(GamepadInputData, left_stick_x) == 0usize);
@@ -981,7 +979,6 @@ pub struct AxisAspects {
     pub force: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AxisAspects>() == 16usize);
     assert!(core::mem::align_of::<AxisAspects>() == 4usize);
     assert!(core::mem::offset_of!(AxisAspects, position) == 0usize);
@@ -996,7 +993,6 @@ pub struct AxisAspectCalibration {
     pub sensitivity: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AxisAspectCalibration>() == 12usize);
     assert!(core::mem::align_of::<AxisAspectCalibration>() == 4usize);
     assert!(core::mem::offset_of!(AxisAspectCalibration, offset) == 0usize);

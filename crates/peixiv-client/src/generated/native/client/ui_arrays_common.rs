@@ -35,7 +35,6 @@ pub struct ActionBarSlotNumberArray {
     _padding_41: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ActionBarSlotNumberArray>() == 68usize);
     assert!(core::mem::align_of::<ActionBarSlotNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(ActionBarSlotNumberArray, r#type) == 0usize);
@@ -63,7 +62,6 @@ pub struct ActionBarSlotStringArray {
     pub action_keybind: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ActionBarSlotStringArray>() == 24usize);
     assert!(core::mem::align_of::<ActionBarSlotStringArray>() == 8usize);
     assert!(core::mem::offset_of!(ActionBarSlotStringArray, action_tooltip) == 0usize);
@@ -83,7 +81,6 @@ pub struct SocialListMemberNumberArray {
     _padding_19: [core::mem::MaybeUninit<u8>; 23usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<SocialListMemberNumberArray>() == 48usize);
     assert!(core::mem::align_of::<SocialListMemberNumberArray>() == 4usize);
     assert!(core::mem::offset_of!(SocialListMemberNumberArray, status_icon_id) == 0usize);
@@ -102,7 +99,6 @@ pub struct SocialListMemberStringArray {
     pub grand_company_name: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<SocialListMemberStringArray>() == 40usize);
     assert!(core::mem::align_of::<SocialListMemberStringArray>() == 8usize);
     assert!(core::mem::offset_of!(SocialListMemberStringArray, player_name) == 0usize);

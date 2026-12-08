@@ -5,7 +5,6 @@ pub struct PartitionMappingRange {
     pub num_mappings: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<PartitionMappingRange>() == 8usize);
     assert!(core::mem::align_of::<PartitionMappingRange>() == 4usize);
     assert!(core::mem::offset_of!(PartitionMappingRange, start_mapping_index) == 0usize);

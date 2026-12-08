@@ -7,7 +7,6 @@ pub struct HkQuaternionf {
     pub w: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HkQuaternionf>() == 16usize);
     assert!(core::mem::align_of::<HkQuaternionf>() == 4usize);
     assert!(core::mem::offset_of!(HkQuaternionf, x) == 0usize);

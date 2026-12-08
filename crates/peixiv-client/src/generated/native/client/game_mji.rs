@@ -47,7 +47,6 @@ pub struct MjiAnimal {
     _padding_32: [core::mem::MaybeUninit<u8>; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MjiAnimal>() == 52usize);
     assert!(core::mem::align_of::<MjiAnimal>() == 4usize);
     assert!(core::mem::offset_of!(MjiAnimal, slot_id) == 0usize);
@@ -73,7 +72,6 @@ pub struct MjiBuildingPlacement {
     _padding_a: [core::mem::MaybeUninit<u8>; 6usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MjiBuildingPlacement>() == 16usize);
     assert!(core::mem::align_of::<MjiBuildingPlacement>() == 4usize);
     assert!(core::mem::offset_of!(MjiBuildingPlacement, place_id) == 4usize);
@@ -87,7 +85,6 @@ pub struct MjiFarmPasture {
     pub eligible_for_care: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MjiFarmPasture>() == 4usize);
     assert!(core::mem::align_of::<MjiFarmPasture>() == 1usize);
     assert!(core::mem::offset_of!(MjiFarmPasture, level) == 0usize);
@@ -102,7 +99,6 @@ pub struct MjiFarmPasturePlacement {
     _padding_9: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MjiFarmPasturePlacement>() == 12usize);
     assert!(core::mem::align_of::<MjiFarmPasturePlacement>() == 1usize);
     assert!(core::mem::offset_of!(MjiFarmPasturePlacement, sgb_id) == 8usize);
@@ -120,7 +116,6 @@ pub struct MjiGranaryState {
     pub finish_time: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MjiGranaryState>() == 72usize);
     assert!(core::mem::align_of::<MjiGranaryState>() == 4usize);
     assert!(core::mem::offset_of!(MjiGranaryState, active_expedition_id) == 0usize);
@@ -141,7 +136,6 @@ pub struct MjiLandmarkPlacement {
     _padding_e: [core::mem::MaybeUninit<u8>; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MjiLandmarkPlacement>() == 16usize);
     assert!(core::mem::align_of::<MjiLandmarkPlacement>() == 2usize);
     assert!(core::mem::offset_of!(MjiLandmarkPlacement, hours_to_completion) == 8usize);
@@ -159,7 +153,6 @@ pub struct MjiMinionSlot {
     _padding_b: [core::mem::MaybeUninit<u8>; 1usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MjiMinionSlot>() == 12usize);
     assert!(core::mem::align_of::<MjiMinionSlot>() == 4usize);
     assert!(core::mem::offset_of!(MjiMinionSlot, slot_id) == 0usize);

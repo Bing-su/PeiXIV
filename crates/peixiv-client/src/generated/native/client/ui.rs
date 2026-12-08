@@ -243,7 +243,6 @@ pub struct ActionInfo {
     _padding_28: [core::mem::MaybeUninit<u8>; 16usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ActionInfo>() == 56usize);
     assert!(core::mem::align_of::<ActionInfo>() == 8usize);
     assert!(core::mem::offset_of!(ActionInfo, action_text) == 0usize);
@@ -258,7 +257,6 @@ pub struct Dimensions {
     pub height: i16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Dimensions>() == 4usize);
     assert!(core::mem::align_of::<Dimensions>() == 2usize);
     assert!(core::mem::offset_of!(Dimensions, width) == 0usize);
@@ -278,7 +276,6 @@ pub struct Destination {
     _padding_1f: [core::mem::MaybeUninit<u8>; 1usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Destination>() == 32usize);
     assert!(core::mem::align_of::<Destination>() == 8usize);
     assert!(core::mem::offset_of!(Destination, destination_name) == 0usize);
@@ -296,7 +293,6 @@ pub struct RewardItemData {
     pub unk08: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<RewardItemData>() == 12usize);
     assert!(core::mem::align_of::<RewardItemData>() == 4usize);
     assert!(core::mem::offset_of!(RewardItemData, item_id) == 0usize);
@@ -314,7 +310,6 @@ pub struct CastBarInfoStruct {
     _padding_12: [core::mem::MaybeUninit<u8>; 6usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CastBarInfoStruct>() == 24usize);
     assert!(core::mem::align_of::<CastBarInfoStruct>() == 8usize);
     assert!(core::mem::offset_of!(CastBarInfoStruct, entity_id) == 0usize);
@@ -333,7 +328,6 @@ pub struct CastBarPositionStruct {
     pub screen_pos_y: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CastBarPositionStruct>() == 20usize);
     assert!(core::mem::align_of::<CastBarPositionStruct>() == 4usize);
     assert!(core::mem::offset_of!(CastBarPositionStruct, entity_id) == 0usize);
@@ -354,7 +348,6 @@ pub struct ClientUiAddonCharacterClassClassEntry {
     _padding_21: [core::mem::MaybeUninit<u8>; 7usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClientUiAddonCharacterClassClassEntry>() == 40usize);
     assert!(core::mem::align_of::<ClientUiAddonCharacterClassClassEntry>() == 8usize);
     assert!(core::mem::offset_of!(ClientUiAddonCharacterClassClassEntry, level) == 0usize);
@@ -373,7 +366,6 @@ pub struct AddonDeliveryItemInfo {
     _padding_64: [core::mem::MaybeUninit<u8>; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AddonDeliveryItemInfo>() == 104usize);
     assert!(core::mem::align_of::<AddonDeliveryItemInfo>() == 4usize);
     assert!(core::mem::offset_of!(AddonDeliveryItemInfo, item_id) == 96usize);
@@ -387,7 +379,6 @@ pub struct AddonFieldMarkerInfo {
     _padding_14: [core::mem::MaybeUninit<u8>; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AddonFieldMarkerInfo>() == 24usize);
     assert!(core::mem::align_of::<AddonFieldMarkerInfo>() == 8usize);
     assert!(core::mem::offset_of!(AddonFieldMarkerInfo, icon_id) == 0usize);
@@ -410,7 +401,6 @@ pub struct ClientUiAddonFreeShopItem {
     _padding_24: [core::mem::MaybeUninit<u8>; 4usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClientUiAddonFreeShopItem>() == 40usize);
     assert!(core::mem::align_of::<ClientUiAddonFreeShopItem>() == 8usize);
     assert!(core::mem::offset_of!(ClientUiAddonFreeShopItem, item_id) == 0usize);
@@ -434,7 +424,6 @@ pub struct AddonItemDonationInfo {
     pub unk_value1: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AddonItemDonationInfo>() == 48usize);
     assert!(core::mem::align_of::<AddonItemDonationInfo>() == 8usize);
     assert!(core::mem::offset_of!(AddonItemDonationInfo, unk_ptr1) == 0usize);
@@ -453,7 +442,6 @@ pub struct ClientUiAddonListIconItemData {
     pub unk14: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClientUiAddonListIconItemData>() == 24usize);
     assert!(core::mem::align_of::<ClientUiAddonListIconItemData>() == 8usize);
     assert!(core::mem::offset_of!(ClientUiAddonListIconItemData, icon_id) == 0usize);
@@ -469,7 +457,6 @@ pub struct GameNumberRow {
     pub col3: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<GameNumberRow>() == 12usize);
     assert!(core::mem::align_of::<GameNumberRow>() == 4usize);
     assert!(core::mem::offset_of!(GameNumberRow, col1) == 0usize);
@@ -487,7 +474,6 @@ pub struct BakeData {
     pub is_baked: core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<BakeData>() == 12usize);
     assert!(core::mem::align_of::<BakeData>() == 2usize);
     assert!(core::mem::offset_of!(BakeData, u) == 0usize);
@@ -508,7 +494,6 @@ pub struct ClassDataEntry {
     pub tooltip_text: *mut core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ClassDataEntry>() == 24usize);
     assert!(core::mem::align_of::<ClassDataEntry>() == 8usize);
     assert!(core::mem::offset_of!(ClassDataEntry, level) == 0usize);
@@ -531,7 +516,6 @@ pub struct SalvageItem {
     _padding_29: [core::mem::MaybeUninit<u8>; 7usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<SalvageItem>() == 48usize);
     assert!(core::mem::align_of::<SalvageItem>() == 8usize);
     assert!(core::mem::offset_of!(SalvageItem, inventory) == 0usize);
@@ -555,7 +539,6 @@ pub struct FishInfo {
     _padding_e: [core::mem::MaybeUninit<u8>; 14usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<FishInfo>() == 28usize);
     assert!(core::mem::align_of::<FishInfo>() == 2usize);
     assert!(core::mem::offset_of!(FishInfo, available) == 0usize);
@@ -576,7 +559,6 @@ pub struct LootItemInfo {
     _padding_28: [core::mem::MaybeUninit<u8>; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<LootItemInfo>() == 48usize);
     assert!(core::mem::align_of::<LootItemInfo>() == 8usize);
     assert!(core::mem::offset_of!(LootItemInfo, item_name) == 0usize);
@@ -594,7 +576,6 @@ pub struct ColorSet {
     pub colors: *mut u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ColorSet>() == 16usize);
     assert!(core::mem::align_of::<ColorSet>() == 8usize);
     assert!(core::mem::offset_of!(ColorSet, id) == 0usize);

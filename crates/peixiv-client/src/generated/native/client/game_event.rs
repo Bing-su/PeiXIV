@@ -358,7 +358,6 @@ pub struct CallbackData {
     _padding_3: [core::mem::MaybeUninit<u8>; 13usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<CallbackData>() == 16usize);
     assert!(core::mem::align_of::<CallbackData>() == 1usize);
     assert!(core::mem::offset_of!(CallbackData, is_callback_called) == 0usize);
@@ -370,7 +369,6 @@ pub struct EventId {
     pub content_id: super::super::EventHandlerContent,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<EventId>() == 4usize);
     assert!(core::mem::align_of::<EventId>() == 2usize);
     assert!(core::mem::offset_of!(EventId, entry_id) == 0usize);
@@ -382,7 +380,6 @@ pub struct ResultPresentation {
     pub timeline_index: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ResultPresentation>() == 8usize);
     assert!(core::mem::align_of::<ResultPresentation>() == 4usize);
     assert!(core::mem::offset_of!(ResultPresentation, action_timeline_id) == 0usize);
@@ -395,7 +392,6 @@ pub struct SceneData {
     _padding_3fd: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<SceneData>() == 1024usize);
     assert!(core::mem::align_of::<SceneData>() == 4usize);
     assert!(core::mem::offset_of!(SceneData, values) == 0usize);
@@ -419,7 +415,6 @@ pub struct SpecialShopItem {
     _padding_1ae: [core::mem::MaybeUninit<u8>; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<SpecialShopItem>() == 432usize);
     assert!(core::mem::align_of::<SpecialShopItem>() == 4usize);
     assert!(core::mem::offset_of!(SpecialShopItem, index) == 0usize);

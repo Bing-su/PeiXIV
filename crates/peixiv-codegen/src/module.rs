@@ -44,8 +44,13 @@ impl Module {
     fn write_file(&self, path: &Path, directory: &Path) -> io::Result<()> {
         let items = &self.items;
         let declarations = self.children.iter().map(|child| {
-            let declaration = child.declaration();
-            quote! { #declaration; }
+            let Self {
+                name,
+                visibility,
+                attributes,
+                ..
+            } = child;
+            quote! { #attributes #visibility mod #name; }
         });
         let tokens = quote! { #items #(#declarations)* };
         fs::write(path, format!("{GENERATED_HEADER}\n{tokens}\n"))?;
@@ -58,26 +63,6 @@ impl Module {
             }
         }
         Ok(())
-    }
-
-    pub(crate) fn inline(&self) -> TokenStream {
-        let items = &self.items;
-        let children = self.children.iter().map(|child| {
-            let declaration = child.declaration();
-            let body = child.inline();
-            quote! { #declaration { #body } }
-        });
-        quote! { #items #(#children)* }
-    }
-
-    fn declaration(&self) -> TokenStream {
-        let Self {
-            name,
-            visibility,
-            attributes,
-            ..
-        } = self;
-        quote! { #attributes #visibility mod #name }
     }
 }
 

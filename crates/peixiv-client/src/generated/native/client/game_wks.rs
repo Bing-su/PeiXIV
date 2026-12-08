@@ -39,7 +39,6 @@ pub struct WksMissionState {
     _padding_b: [core::mem::MaybeUninit<u8>; 1usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<WksMissionState>() == 12usize);
     assert!(core::mem::align_of::<WksMissionState>() == 4usize);
     assert!(core::mem::offset_of!(WksMissionState, mission_unit_id) == 0usize);
@@ -61,7 +60,6 @@ pub struct MissionState {
     _padding_19: [core::mem::MaybeUninit<u8>; 39usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MissionState>() == 64usize);
     assert!(core::mem::align_of::<MissionState>() == 4usize);
     assert!(core::mem::offset_of!(MissionState, mission_unit_row_id) == 0usize);

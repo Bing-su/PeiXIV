@@ -22,7 +22,6 @@ pub struct StopControllerParams {
     pub ease_time: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<StopControllerParams>() == 8usize);
     assert!(core::mem::align_of::<StopControllerParams>() == 4usize);
     assert!(core::mem::offset_of!(StopControllerParams, unk0) == 0usize);

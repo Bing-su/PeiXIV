@@ -285,7 +285,6 @@ pub struct AchievementBitmap {
     pub bits: [u8; 510usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AchievementBitmap>() == 510usize);
     assert!(core::mem::align_of::<AchievementBitmap>() == 1usize);
     assert!(core::mem::offset_of!(AchievementBitmap, bits) == 0usize);
@@ -295,7 +294,6 @@ pub struct AutoAttackState {
     pub is_auto_attacking: core::ffi::c_char,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<AutoAttackState>() == 1usize);
     assert!(core::mem::align_of::<AutoAttackState>() == 1usize);
     assert!(core::mem::offset_of!(AutoAttackState, is_auto_attacking) == 0usize);
@@ -335,7 +333,6 @@ pub struct BannerData {
     pub checksum: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<BannerData>() == 52usize);
     assert!(core::mem::align_of::<BannerData>() == 4usize);
     assert!(core::mem::offset_of!(BannerData, has_data) == 0usize);
@@ -376,7 +373,6 @@ pub struct Chain {
     pub max_time: f32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Chain>() == 8usize);
     assert!(core::mem::align_of::<Chain>() == 4usize);
     assert!(core::mem::offset_of!(Chain, remaining_time) == 0usize);
@@ -408,7 +404,6 @@ pub struct Data16Struct {
     pub glasses_ids: [u16; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Data16Struct>() == 54usize);
     assert!(core::mem::align_of::<Data16Struct>() == 2usize);
     assert!(core::mem::offset_of!(Data16Struct, banner_timeline) == 0usize);
@@ -440,7 +435,6 @@ pub struct Data32Struct {
     pub item_ids: [u32; 12usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Data32Struct>() == 52usize);
     assert!(core::mem::align_of::<Data32Struct>() == 4usize);
     assert!(core::mem::offset_of!(Data32Struct, timestamp) == 0usize);
@@ -452,7 +446,6 @@ pub struct HateInfo {
     pub enmity: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HateInfo>() == 8usize);
     assert!(core::mem::align_of::<HateInfo>() == 4usize);
     assert!(core::mem::offset_of!(HateInfo, entity_id) == 0usize);
@@ -465,7 +458,6 @@ pub struct HaterInfo {
     pub enmity: i32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HaterInfo>() == 72usize);
     assert!(core::mem::align_of::<HaterInfo>() == 4usize);
     assert!(core::mem::offset_of!(HaterInfo, name) == 0usize);
@@ -478,7 +470,6 @@ pub struct LootItemMateria {
     pub materia_grade: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<LootItemMateria>() == 2usize);
     assert!(core::mem::align_of::<LootItemMateria>() == 1usize);
     assert!(core::mem::offset_of!(LootItemMateria, materia_id) == 0usize);
@@ -492,7 +483,6 @@ pub struct MarkerPresetPlacement {
     pub z: [i32; 8usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<MarkerPresetPlacement>() == 104usize);
     assert!(core::mem::align_of::<MarkerPresetPlacement>() == 4usize);
     assert!(core::mem::offset_of!(MarkerPresetPlacement, active) == 0usize);
@@ -505,7 +495,6 @@ pub struct KillCounts {
     pub counts: [i32; 5usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<KillCounts>() == 20usize);
     assert!(core::mem::align_of::<KillCounts>() == 4usize);
     assert!(core::mem::offset_of!(KillCounts, counts) == 0usize);
@@ -560,7 +549,6 @@ pub struct PvPProfile {
     pub rival_wings_weekly_matches_won: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<PvPProfile>() == 140usize);
     assert!(core::mem::align_of::<PvPProfile>() == 4usize);
     assert!(core::mem::offset_of!(PvPProfile, is_loaded) == 0usize);
@@ -621,7 +609,6 @@ pub struct LevelEntry {
     pub icon: u32,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<LevelEntry>() == 28usize);
     assert!(core::mem::align_of::<LevelEntry>() == 4usize);
     assert!(core::mem::offset_of!(LevelEntry, place_name_id) == 0usize);
@@ -650,7 +637,6 @@ pub struct QueueInfoState {
     pub players_needed: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<QueueInfoState>() == 16usize);
     assert!(core::mem::align_of::<QueueInfoState>() == 1usize);
     assert!(core::mem::offset_of!(QueueInfoState, content_type) == 2usize);
@@ -676,7 +662,6 @@ pub struct ActiveCraftRequiredIngredient {
     _padding_a: [core::mem::MaybeUninit<u8>; 2usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ActiveCraftRequiredIngredient>() == 12usize);
     assert!(core::mem::align_of::<ActiveCraftRequiredIngredient>() == 4usize);
     assert!(core::mem::offset_of!(ActiveCraftRequiredIngredient, item_id) == 0usize);
@@ -690,7 +675,6 @@ pub struct NoteBookDivisionIdsArray {
     pub note_book_division_ids: [u16; 67usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<NoteBookDivisionIdsArray>() == 134usize);
     assert!(core::mem::align_of::<NoteBookDivisionIdsArray>() == 2usize);
     assert!(core::mem::offset_of!(NoteBookDivisionIdsArray, note_book_division_ids) == 0usize);
@@ -701,7 +685,6 @@ pub struct RecipeCrystal {
     pub amount: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<RecipeCrystal>() == 2usize);
     assert!(core::mem::align_of::<RecipeCrystal>() == 1usize);
     assert!(core::mem::offset_of!(RecipeCrystal, id) == 0usize);
@@ -726,7 +709,6 @@ pub struct TerritoryInfo {
     _padding_2c: [core::mem::MaybeUninit<u8>; 52usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<TerritoryInfo>() == 96usize);
     assert!(core::mem::align_of::<TerritoryInfo>() == 4usize);
     assert!(core::mem::offset_of!(TerritoryInfo, flying_height_max_err_timer) == 8usize);

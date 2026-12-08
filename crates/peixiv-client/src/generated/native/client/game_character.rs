@@ -175,7 +175,6 @@ pub struct Effect {
     pub value: u16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Effect>() == 8usize);
     assert!(core::mem::align_of::<Effect>() == 2usize);
     assert!(core::mem::offset_of!(Effect, r#type) == 0usize);
@@ -195,7 +194,6 @@ pub struct EquipmentModelId {
     _padding_5: [core::mem::MaybeUninit<u8>; 3usize],
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<EquipmentModelId>() == 8usize);
     assert!(core::mem::align_of::<EquipmentModelId>() == 2usize);
     assert!(core::mem::offset_of!(EquipmentModelId, id) == 0usize);
@@ -209,7 +207,6 @@ pub struct ForayInfo {
     pub element: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ForayInfo>() == 2usize);
     assert!(core::mem::align_of::<ForayInfo>() == 1usize);
     assert!(core::mem::offset_of!(ForayInfo, level) == 0usize);
@@ -222,7 +219,6 @@ pub struct LegacyEquipmentModelId {
     pub stain: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<LegacyEquipmentModelId>() == 4usize);
     assert!(core::mem::align_of::<LegacyEquipmentModelId>() == 2usize);
     assert!(core::mem::offset_of!(LegacyEquipmentModelId, id) == 0usize);
@@ -238,7 +234,6 @@ pub struct WeaponModelId {
     pub stain1: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<WeaponModelId>() == 8usize);
     assert!(core::mem::align_of::<WeaponModelId>() == 2usize);
     assert!(core::mem::offset_of!(WeaponModelId, id) == 0usize);

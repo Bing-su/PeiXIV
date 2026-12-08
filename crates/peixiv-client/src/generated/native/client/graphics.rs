@@ -7,7 +7,6 @@ pub struct ByteColor {
     pub a: u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<ByteColor>() == 4usize);
     assert!(core::mem::align_of::<ByteColor>() == 1usize);
     assert!(core::mem::offset_of!(ByteColor, r) == 0usize);

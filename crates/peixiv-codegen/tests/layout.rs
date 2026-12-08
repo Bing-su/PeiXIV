@@ -34,12 +34,15 @@ structs:
 #[case("Missing", None)]
 fn finds_declared_fields(#[case] name: &str, #[case] expected: Option<(&str, u32)>) {
     let catalog = LayoutCatalog::from_yaml(LAYOUT_YAML.as_bytes()).expect("valid layout fixture");
-    let layout = catalog.get("Component::GUI::AtkResNode").unwrap();
+    let layout = catalog.structs().first().unwrap();
 
+    assert_eq!(layout.r#type, "Component::GUI::AtkResNode");
     assert_eq!(layout.size, Some(192));
     assert_eq!(
         layout
-            .field(name)
+            .fields
+            .iter()
+            .find(|field| field.name == name)
             .map(|field| (field.r#type.as_str(), field.offset)),
         expected
     );
@@ -49,11 +52,12 @@ fn finds_declared_fields(#[case] name: &str, #[case] expected: Option<(&str, u32
 fn reads_types_without_a_declared_size() {
     let catalog = LayoutCatalog::from_yaml(LAYOUT_YAML.as_bytes()).expect("valid layout fixture");
     let layout = catalog
-        .get("Animation::Animation::hkaAnimationBinding::DefaultStruct")
+        .structs()
+        .iter()
+        .find(|layout| layout.r#type == "Animation::Animation::hkaAnimationBinding::DefaultStruct")
         .unwrap();
 
     assert_eq!(layout.size, None);
-    assert!(catalog.get("Component::GUI::Missing").is_none());
 }
 
 #[test]
@@ -118,12 +122,14 @@ structs:
 fn preserves_signed_and_unsigned_enum_values() {
     let catalog =
         LayoutCatalog::from_yaml(INTEROP_YAML.as_bytes()).expect("valid exporter metadata");
-    assert_eq!(catalog.enums().len(), 2);
-    let flags = catalog.get_enum("Example::Flags").unwrap();
+    let [flags, state] = catalog.enums() else {
+        panic!("expected the two fixture enums");
+    };
+    assert_eq!(flags.r#type, "Example::Flags");
     assert!(flags.flags);
     assert_eq!(flags.underlying, "unsigned __int64");
     assert_eq!(flags.values.get("Largest"), Some(&i128::from(u64::MAX)));
-    let state = catalog.get_enum("Example::State").unwrap();
+    assert_eq!(state.r#type, "Example::State");
     assert_eq!(state.values.get("Unknown"), Some(&-1));
 }
 
@@ -132,18 +138,24 @@ fn preserves_field_layout_metadata() {
     let catalog =
         LayoutCatalog::from_yaml(INTEROP_YAML.as_bytes()).expect("valid exporter metadata");
     assert_eq!(catalog.structs().len(), 1);
-    let object = catalog.get("Example::Object").unwrap();
+    let object = catalog.structs().first().unwrap();
+    assert_eq!(object.r#type, "Example::Object");
     assert_eq!(object.namespace.as_deref(), Some("Example"));
     assert!(object.r#union);
-    assert!(object.field("Base").unwrap().base);
-    let label = object.field("Label").unwrap();
+    let [base, label, mask, callback] = object.fields.as_slice() else {
+        panic!("expected the four fixture fields");
+    };
+    assert_eq!(base.name, "Base");
+    assert!(base.base);
+    assert_eq!(label.name, "Label");
     assert_eq!(label.size, Some(12));
     assert!(label.is_string);
-    let bits = &object.field("Mask").unwrap().bits;
+    assert_eq!(mask.name, "Mask");
+    let bits = &mask.bits;
     let bit = &bits[0];
     assert_eq!((bit.name.as_str(), bit.offset, bit.size), ("Enabled", 3, 1));
     assert_eq!(bits[1].size, -2);
-    let callback = object.field("Callback").unwrap();
+    assert_eq!(callback.name, "Callback");
     assert_eq!(callback.return_type.as_deref(), Some("void"));
     let parameters = callback.parameters.as_ref().unwrap();
     assert_eq!(parameters.first().unwrap().name, "value");
@@ -153,7 +165,7 @@ fn preserves_field_layout_metadata() {
 fn preserves_virtual_member_and_static_declarations() {
     let catalog =
         LayoutCatalog::from_yaml(INTEROP_YAML.as_bytes()).expect("valid exporter metadata");
-    let object = catalog.get("Example::Object").unwrap();
+    let object = catalog.structs().first().unwrap();
 
     assert_eq!(object.vtable_size, Some(16));
     let virtual_functions = object.virtual_functions.as_deref().unwrap();
@@ -188,10 +200,14 @@ structs:
 fn distinguishes_unknown_vtable_entries_from_no_virtual_functions() {
     let catalog = LayoutCatalog::from_yaml(UPSTREAM_REVIEW_CASES_YAML.as_bytes()).unwrap();
     let controller = catalog
-        .get("Client::Game::Control::TimelineTransitController")
+        .structs()
+        .iter()
+        .find(|layout| layout.r#type == "Client::Game::Control::TimelineTransitController")
         .unwrap();
     let data_chunk = catalog
-        .get("Animation::Animation::hkaAnimation::DataChunk")
+        .structs()
+        .iter()
+        .find(|layout| layout.r#type == "Animation::Animation::hkaAnimation::DataChunk")
         .unwrap();
 
     assert_eq!(controller.vtable_size, None);
@@ -200,15 +216,18 @@ fn distinguishes_unknown_vtable_entries_from_no_virtual_functions() {
 }
 
 #[test]
-fn exposes_all_fields_behind_an_ambiguous_name() {
+fn preserves_fields_with_duplicate_exported_names() {
     let catalog = LayoutCatalog::from_yaml(UPSTREAM_REVIEW_CASES_YAML.as_bytes()).unwrap();
     let container = catalog
-        .get("Client::Game::Character::TimelineContainer")
+        .structs()
+        .iter()
+        .find(|layout| layout.r#type == "Client::Game::Character::TimelineContainer")
         .unwrap();
 
-    assert!(container.field("BannerTimelineSheet").is_none());
     let offsets: Vec<_> = container
-        .fields_named("BannerTimelineSheet")
+        .fields
+        .iter()
+        .filter(|field| field.name == "BannerTimelineSheet")
         .map(|field| field.offset)
         .collect();
     assert_eq!(offsets, [776, 816]);

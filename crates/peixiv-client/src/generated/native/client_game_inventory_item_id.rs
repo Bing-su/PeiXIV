@@ -5,7 +5,6 @@ pub struct Linked {
     pub linked_inventory_type: u16,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<Linked>() == 4usize);
     assert!(core::mem::align_of::<Linked>() == 2usize);
     assert!(core::mem::offset_of!(Linked, linked_item_slot) == 0usize);

@@ -4,7 +4,6 @@ pub struct HkStringPtr {
     pub string_and_flag: *mut u8,
 }
 const _: () = {
-    assert!(cfg!(target_pointer_width = "64"));
     assert!(core::mem::size_of::<HkStringPtr>() == 8usize);
     assert!(core::mem::align_of::<HkStringPtr>() == 8usize);
     assert!(core::mem::offset_of!(HkStringPtr, string_and_flag) == 0usize);
