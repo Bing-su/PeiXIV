@@ -26,6 +26,4 @@ rustc-ice-*.txt
 .game/
 .agent/
 
-# Downloaded FFXIVClientStructs exports
-/data.yml
-/ffxiv_structs.yml
+/.tmp
