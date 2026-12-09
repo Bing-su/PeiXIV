@@ -49,3 +49,36 @@ match and that the original layout agrees with the catalog, then reopens the
 patched DLL to verify the applied layout. The new output directory contains
 `FFXIVClientStructs.dll` and a `manifest.json` with the Dalamud assembly version
 and the target Korean game build.
+
+## PeiXIV desktop
+
+`peixiv-app` is a GPUI Kit desktop launcher for the audited Korean build. Start
+the game with the Korean launcher, then open PeiXIV and select **Dalamud 실행**.
+PeiXIV checks the running executable and uses the prepared Korean Dalamud
+runtime. The window follows the loader and Dalamud logs. This version uses an
+isolated profile with plugins disabled for each session.
+Select a game folder to check the installation path and build while the game is closed.
+Use **진단 내보내기** to save a JSON file with the current game detection,
+Dalamud version, last launch status, and excerpts from that launch's logs.
+You can attach the file to a support chat.
+
+Build the diagnostic window with `cargo run --locked -p peixiv-app`. Desktop
+build prerequisites are listed in the [GPUI Kit installation guide](https://gpui-kit.com/docs/installation/).
+
+On Windows x64, use Git, CMake 4.2 or later, and the Visual Studio 2026 C++
+toolchain to prepare a runnable release:
+
+```sh
+cargo build --locked --release -p peixiv-app
+```
+
+Each Windows release build checks the stable Dalamud feed and asset metadata.
+It reuses the prepared bundle while those inputs and the build tooling stay the
+same. When they change, the build prepares the new bundle, builds the native
+boot DLL, and places the verified Korean patch in `runtime/`. The Korean game
+build comes from the patch manifest. A new Korean game layout needs updated
+bindings before it can be packaged.
+
+When distributing the executable, place `runtime/` and `assets/` from the
+reported release directory beside it. The app runs that runtime directly and
+stores its session settings and logs under `%LOCALAPPDATA%/PeiXIV`.

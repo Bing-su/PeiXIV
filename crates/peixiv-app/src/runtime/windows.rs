@@ -1,0 +1,207 @@
+use std::{
+    ffi::OsString,
+    fs::{self, File, TryLockError},
+    io,
+    os::windows::{
+        io::{AsRawHandle, FromRawHandle, OwnedHandle},
+        process::CommandExt,
+    },
+    path::{Path, PathBuf},
+    process::{Command, Output},
+};
+
+use directories::BaseDirs;
+use miette::{IntoDiagnostic, Result, WrapErr, miette};
+use windows_sys::Win32::{
+    Foundation::{ERROR_BAD_LENGTH, ERROR_NO_MORE_FILES, INVALID_HANDLE_VALUE},
+    System::Diagnostics::ToolHelp::{
+        CreateToolhelp32Snapshot, MODULEENTRY32W, Module32FirstW, Module32NextW, TH32CS_SNAPMODULE,
+    },
+};
+
+use super::{BOOT, Bundle, DOTNET, LOADER, Session};
+use crate::{
+    client::{self, Client},
+    file_result,
+};
+
+const PROCESS_CHANGED: &str = "게임이 종료됐거나 프로세스가 바뀌었어요. 다시 감지해 주세요.";
+
+fn create_dir(path: &Path) -> Result<()> {
+    file_result(path, fs::create_dir_all(path))
+}
+
+pub(super) fn start(
+    bundle: &Bundle,
+    client: &Client,
+    register_logs: impl FnOnce(&Path),
+) -> Result<Session> {
+    let process = client.process.ok_or_else(|| miette!(PROCESS_CHANGED))?;
+    client.verify_audited_build(bundle.build())?;
+    let data = BaseDirs::new()
+        .ok_or_else(|| miette!("Windows의 로컬 앱 데이터 폴더를 찾을 수 없어요."))?
+        .data_local_dir()
+        .join("PeiXIV");
+    let _lock = lock_launch(&data, process.pid)?;
+    let runtime = bundle.root.join("runtime");
+    let sessions = data.join("sessions");
+    create_dir(&sessions)?;
+    let directory = file_result(
+        &sessions,
+        tempfile::Builder::new()
+            .prefix("run-")
+            .tempdir_in(&sessions),
+    )?;
+    let session = file_result(directory.path(), directory.path().canonicalize())?;
+    let logs = session.join("logs");
+    create_dir(&logs)?;
+    create_dir(&session.join("plugins"))?;
+    let config = session.join("dalamudConfig.json");
+    file_result(&config, fs::write(&config, br#"{"LogLevel":"Verbose"}"#))?;
+    let assets = bundle.root.join("assets");
+    let assets = file_result(&assets, assets.canonicalize())?;
+
+    if !client::still_running(client) {
+        return Err(miette!(PROCESS_CHANGED));
+    }
+    if boot_loaded(process.pid)
+        .into_diagnostic()
+        .wrap_err("게임에 Dalamud가 로드되어 있는지 확인할 수 없어요.")?
+    {
+        return Err(miette!(
+            "이 게임 프로세스에 이미 Dalamud가 로드되어 있어요."
+        ));
+    }
+    let _session_path = directory.keep();
+    register_logs(&logs);
+    let output = run_loader(&runtime, &session, &assets, &logs, process.pid)?;
+    record_output(logs, output)
+}
+
+fn run_loader(
+    runtime: &Path,
+    session: &Path,
+    assets: &Path,
+    logs: &Path,
+    pid: u32,
+) -> Result<Output> {
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let dotnet = runtime.join(DOTNET);
+    Command::new(&dotnet)
+        .current_dir(runtime)
+        .creation_flags(CREATE_NO_WINDOW)
+        .arg(runtime.join(LOADER))
+        .arg("inject")
+        .arg(pid.to_string())
+        .arg("--no-plugin")
+        .arg(option(
+            "--dalamud-configuration-path=",
+            &session.join("dalamudConfig.json"),
+        ))
+        .arg(option(
+            "--dalamud-plugin-directory=",
+            &session.join("plugins"),
+        ))
+        .arg(option("--dalamud-asset-directory=", assets))
+        .arg(option("--logpath=", logs))
+        .output()
+        .into_diagnostic()
+        .wrap_err_with(|| format!("Dalamud 로더를 실행할 수 없어요. {}", dotnet.display()))
+}
+
+fn record_output(logs: PathBuf, result: Output) -> Result<Session> {
+    let command_log = logs.join("loader-output.log");
+    let mut diagnostics = result.stdout;
+    diagnostics.extend_from_slice(&result.stderr);
+    let failure = if result.status.success() {
+        String::from_utf8_lossy(&diagnostics)
+            .lines()
+            .find(|line| line.contains("Dalamud.Boot::Initialize returned"))
+            .map(str::to_owned)
+    } else {
+        Some(result.status.to_string())
+    };
+    file_result(&command_log, fs::write(&command_log, diagnostics))?;
+    match failure {
+        Some(status) => Err(miette!(
+            "Dalamud 로더가 종료됐어요. {status} · 로그 {}",
+            logs.display()
+        )),
+        None => Ok(Session::new(logs)),
+    }
+}
+
+fn option(prefix: &str, path: &Path) -> OsString {
+    let mut arg = OsString::from(prefix);
+    arg.push(path);
+    arg
+}
+
+fn lock_launch(data: &Path, pid: u32) -> Result<File> {
+    let locks = data.join("locks");
+    create_dir(&locks)?;
+    let path = locks.join(format!("{pid}.lock"));
+    let file = file_result(
+        &path,
+        File::options()
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(&path),
+    )?;
+    match file.try_lock() {
+        Ok(()) => Ok(file),
+        Err(TryLockError::WouldBlock) => {
+            Err(miette!("다른 PeiXIV 창에서 이 게임에 연결하고 있어요."))
+        }
+        Err(TryLockError::Error(error)) => file_result(&path, Err(error)),
+    }
+}
+
+fn module_snapshot(pid: u32) -> io::Result<OwnedHandle> {
+    let mut retries = 0;
+    loop {
+        // SAFETY: The flags request modules for the given PID without borrowing a buffer.
+        let handle = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, pid) };
+        if handle != INVALID_HANDLE_VALUE {
+            // SAFETY: A successful snapshot transfers ownership of the handle to the caller.
+            return Ok(unsafe { OwnedHandle::from_raw_handle(handle) });
+        }
+        let error = io::Error::last_os_error();
+        if error.raw_os_error() != Some(ERROR_BAD_LENGTH as i32) || retries == 2 {
+            return Err(error);
+        }
+        retries += 1;
+    }
+}
+
+fn boot_loaded(pid: u32) -> io::Result<bool> {
+    let snapshot = module_snapshot(pid)?;
+    let mut module = MODULEENTRY32W {
+        dwSize: size_of::<MODULEENTRY32W>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: The snapshot is live and the writable structure declares its size.
+    if unsafe { Module32FirstW(snapshot.as_raw_handle(), &mut module) } == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    loop {
+        let name = String::from_utf16_lossy(&module.szModule);
+        if name
+            .split('\0')
+            .next()
+            .is_some_and(|name| name.eq_ignore_ascii_case(BOOT))
+        {
+            return Ok(true);
+        }
+        // SAFETY: The owned snapshot remains live and the same structure is valid for iteration.
+        if unsafe { Module32NextW(snapshot.as_raw_handle(), &mut module) } == 0 {
+            let error = io::Error::last_os_error();
+            return if error.raw_os_error() == Some(ERROR_NO_MORE_FILES as i32) {
+                Ok(false)
+            } else {
+                Err(error)
+            };
+        }
+    }
+}
