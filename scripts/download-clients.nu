@@ -3,7 +3,7 @@ def main [
     build?: string # Exact client build, such as 2026.11.25.0000.0000.
     --version (-v): string # Exact client build or latest. Defaults to latest.
 ] {
-    cd $env.FILE_PWD
+    cd ($env.FILE_PWD | path dirname)
 
     let requested = $version | default ($build | default "latest")
     let index = "https://raw.githubusercontent.com/WorkingRobot/ffxiv-patches/refs/heads/main"

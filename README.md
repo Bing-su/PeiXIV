@@ -3,8 +3,8 @@
 ## Generate client bindings
 
 ```sh
-nu update-bindings.nu --region global
-nu update-bindings.nu --region ko
+nu scripts/update-bindings.nu --region global
+nu scripts/update-bindings.nu --region ko
 ```
 
 The global target is the default and uses FFXIVClientStructs `main`. The Korean
@@ -22,9 +22,30 @@ by those fields. The IDA symbol table describes the global executable.
 ## Download client executables
 
 ```sh
-nu download-clients.nu
+nu scripts/download-clients.nu
 ```
 
 The script uses `xiv-dl` to download `ffxiv_dx11.exe` for both regions into
 `.game/<region>/<build>/`. See the [Korean binding audit](docs/korean-binding-audit.md)
 for the verified input and the HUD offset correction.
+
+## Patch Dalamud for the audited Korean build
+
+```sh
+nu scripts/download-dalamud.nu
+cargo run -p peixiv-patch -- --input-dir .game/dalamud/stable --output-dir <new-output-dir>
+```
+
+The download script uses `unzip` to extract `Dalamud.dll` and
+`FFXIVClientStructs.dll` from the current stable distribution into
+`.game/dalamud/stable/`. The CLI reads both DLLs at runtime. Refreshing the
+download only requires running the CLI again.
+
+The CLI applies the field offsets and structure sizes in
+`peixiv_client::ko::layouts::OVERRIDES` for Korean client build
+`2026.11.25.0000.0000`. This includes inherited field copies from `AtkModule`
+and `ChangeEventInterface` in `RaptureAtkModule`. It checks that the input DLLs
+match and that the original layout agrees with the catalog, then reopens the
+patched DLL to verify the applied layout. The new output directory contains
+`FFXIVClientStructs.dll` and a `manifest.json` with the Dalamud assembly version
+and the target Korean game build.

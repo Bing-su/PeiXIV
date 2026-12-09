@@ -4,7 +4,7 @@ def main [
     --region: string = "global" # Client region (global or ko).
     --check # Compare against the generated bindings in the working tree.
 ] {
-    cd $env.FILE_PWD
+    cd ($env.FILE_PWD | path dirname)
 
     let output = match $region {
         "global" => "crates/peixiv-client/src/generated"
