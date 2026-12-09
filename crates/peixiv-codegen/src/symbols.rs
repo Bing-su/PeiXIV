@@ -52,7 +52,7 @@ impl SymbolCatalog {
             .iter()
             .map(|(name, details)| {
                 let details = option(details.as_ref().map(Class::entry));
-                quote! { super::super::Class { type_name: #name, details: #details } }
+                quote! { super::super::Class { r#type: #name, details: #details } }
             })
             .collect();
         let mut module = Module::new(
@@ -67,7 +67,7 @@ impl SymbolCatalog {
 
                 #[derive(Debug)]
                 pub struct Class {
-                    pub type_name: &'static str,
+                    pub r#type: &'static str,
                     /// An explicitly unannotated class has no details.
                     pub details: Option<ClassDetails>,
                 }
@@ -103,7 +103,7 @@ impl SymbolCatalog {
                 #[must_use]
                 pub fn get_class(type_name: &str) -> Option<&'static Class> {
                     CLASSES
-                        .binary_search_by_key(&type_name, |class| class.type_name)
+                        .binary_search_by_key(&type_name, |class| class.r#type)
                         .ok()
                         .and_then(|index| CLASSES.get(index))
                 }

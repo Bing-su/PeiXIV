@@ -37,11 +37,11 @@ fn layout_module(entries: &[TokenStream], enum_entries: &[TokenStream]) -> Modul
         quote! {
                 #[derive(Debug)]
                 pub struct StructLayout {
-                    pub type_name: &'static str,
+                    pub r#type: &'static str,
                     pub name: &'static str,
                     pub namespace: Option<&'static str>,
                     pub size: Option<u32>,
-                    pub is_union: bool,
+                    pub r#union: bool,
                     pub vtable_size: Option<u32>,
                     pub has_vtable: bool,
                     pub fields: &'static [FieldLayout],
@@ -52,7 +52,7 @@ fn layout_module(entries: &[TokenStream], enum_entries: &[TokenStream]) -> Modul
                 #[derive(Debug)]
                 pub struct FieldLayout {
                     pub name: &'static str,
-                    pub type_name: &'static str,
+                    pub r#type: &'static str,
                     pub offset: u32,
                     pub array_len: Option<u32>,
                     pub is_string: bool,
@@ -63,14 +63,14 @@ fn layout_module(entries: &[TokenStream], enum_entries: &[TokenStream]) -> Modul
                 #[derive(Debug)]
                 pub struct BitFieldLayout {
                     pub name: &'static str,
-                    pub type_name: &'static str,
+                    pub r#type: &'static str,
                     pub offset: u32,
                     pub size: i32,
                 }
 
                 #[derive(Debug)]
                 pub struct EnumLayout {
-                    pub type_name: &'static str,
+                    pub r#type: &'static str,
                     pub name: &'static str,
                     pub namespace: &'static str,
                     pub underlying: &'static str,
@@ -86,7 +86,7 @@ fn layout_module(entries: &[TokenStream], enum_entries: &[TokenStream]) -> Modul
                 #[must_use]
                 pub fn get_struct(type_name: &str) -> Option<&'static StructLayout> {
                     STRUCTS
-                        .binary_search_by_key(&type_name, |layout| layout.type_name)
+                        .binary_search_by_key(&type_name, |layout| layout.r#type)
                         .ok()
                         .and_then(|index| STRUCTS.get(index))
                 }
@@ -94,7 +94,7 @@ fn layout_module(entries: &[TokenStream], enum_entries: &[TokenStream]) -> Modul
                 #[must_use]
                 pub fn get_enum(type_name: &str) -> Option<&'static EnumLayout> {
                     ENUMS
-                        .binary_search_by_key(&type_name, |layout| layout.type_name)
+                        .binary_search_by_key(&type_name, |layout| layout.r#type)
                         .ok()
                         .and_then(|index| ENUMS.get(index))
                 }
@@ -117,8 +117,8 @@ fn struct_entry(layout: &StructLayout, native_name: Option<&str>) -> TokenStream
     let fields = layout.fields.iter().map(field_entry);
     quote! {
         super::super::StructLayout {
-            type_name: #type_name, name: #name, namespace: #namespace, size: #size,
-            is_union: #is_union, vtable_size: #vtable_size, has_vtable: #has_vtable,
+            r#type: #type_name, name: #name, namespace: #namespace, size: #size,
+            r#union: #is_union, vtable_size: #vtable_size, has_vtable: #has_vtable,
             fields: &[#(#fields)*], native_type: #native_type,
         }
     }
@@ -136,11 +136,11 @@ fn field_entry(field: &FieldLayout) -> TokenStream {
         let type_name = &bit.r#type;
         let offset = bit.offset;
         let size = bit.size;
-        quote! { super::super::BitFieldLayout { name: #name, type_name: #type_name, offset: #offset, size: #size }, }
+        quote! { super::super::BitFieldLayout { name: #name, r#type: #type_name, offset: #offset, size: #size }, }
     });
     quote! {
         super::super::FieldLayout {
-            name: #name, type_name: #type_name, offset: #offset, array_len: #array_len,
+            name: #name, r#type: #type_name, offset: #offset, array_len: #array_len,
             is_string: #is_string, base: #base, bits: &[#(#bits)*],
         },
     }
@@ -159,7 +159,7 @@ fn enum_entry(layout: &EnumLayout, native_name: Option<&str>) -> TokenStream {
         .map(|(name, value)| quote! { (#name, #value), });
     quote! {
         super::super::EnumLayout {
-            type_name: #type_name, name: #name, namespace: #namespace,
+            r#type: #type_name, name: #name, namespace: #namespace,
             underlying: #underlying, flags: #flags, values: &[#(#values)*], native_type: #native_type,
         }
     }

@@ -6,7 +6,7 @@
 pub const SOURCE_BUILD: &str = "2026.11.25.0000.0000";
 #[derive(Debug)]
 pub struct Class {
-    pub type_name: &'static str,
+    pub r#type: &'static str,
     #[doc = r" An explicitly unannotated class has no details."]
     pub details: Option<ClassDetails>,
 }
@@ -37,7 +37,7 @@ pub use classes::CLASSES;
 #[must_use]
 pub fn get_class(type_name: &str) -> Option<&'static Class> {
     CLASSES
-        .binary_search_by_key(&type_name, |class| class.type_name)
+        .binary_search_by_key(&type_name, |class| class.r#type)
         .ok()
         .and_then(|index| CLASSES.get(index))
 }
