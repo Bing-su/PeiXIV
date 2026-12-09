@@ -5,32 +5,40 @@ mod output;
 mod symbols;
 
 use std::error::Error;
-use std::fs::File;
+use std::fs::{self, File};
 use std::io::BufReader;
 use std::path::PathBuf;
 
-use peixiv_codegen::layout::LayoutCatalog;
+use peixiv_codegen::layout::{LayoutCatalog, korean::KoreanLayouts};
 use proc_macro2::TokenStream;
-use usage_rs::Cli;
+use usage_rs::{Cli, ValueEnum};
 
 use crate::module::Module;
 use crate::output::Destination;
 use crate::symbols::SymbolCatalog;
 
+#[derive(Clone, Copy, ValueEnum)]
+enum Region {
+    Global,
+    Ko,
+}
+
 /// Generate Rust bindings from an FFXIVClientStructs YAML export.
 ///
-/// Provide ffxiv_structs.yml and --symbols <data.yml>. Choose exactly one output
-/// mode. Use --out-dir <directory> to generate bindings or --check <directory>
-/// to verify existing bindings.
+/// Use --out-dir <directory> to generate bindings or --check <directory> to
+/// verify existing bindings.
 #[derive(Cli)]
 #[usage(bin = "peixiv-codegen", version = env!("CARGO_PKG_VERSION"))]
 struct Arguments {
     /// Path to the ffxiv_structs.yml export.
     #[usage(name = "ffxiv_structs.yml")]
     input: PathBuf,
-    /// Path to the IDA data.yml symbol export.
+    /// Client region. The Korean target applies the Korean layout profile.
+    #[usage(long, value_enum, default = "global")]
+    region: Region,
+    /// Path to the IDA data.yml symbol export for the global target.
     #[usage(long)]
-    symbols: PathBuf,
+    symbols: Option<PathBuf>,
     /// Write a Rust module tree to this directory.
     #[usage(long)]
     out_dir: Option<PathBuf>,
@@ -47,22 +55,26 @@ fn main() -> Result<(), Box<dyn Error>> {
         (None, Some(path)) => Destination::Check(path),
         (Some(_), Some(_)) => return Err("--out-dir and --check cannot be used together".into()),
     };
-    let input = File::open(&args.input)
+    let input = fs::read(&args.input)
         .map_err(|err| format!("could not open {}: {err}", args.input.display()))?;
-    let catalog = LayoutCatalog::from_yaml(BufReader::new(input))?;
-    let input = File::open(&args.symbols)
-        .map_err(|err| format!("could not open {}: {err}", args.symbols.display()))?;
-    let symbols = SymbolCatalog::from_yaml(BufReader::new(input)).map_err(|err| {
-        format!(
-            "could not read symbol export {}: {err}",
-            args.symbols.display()
-        )
-    })?;
+    let root = match (args.region, args.symbols) {
+        (Region::Global, Some(path)) => {
+            let catalog = LayoutCatalog::from_yaml(input.as_slice())?;
+            let input = File::open(&path)
+                .map_err(|err| format!("could not open {}: {err}", path.display()))?;
+            let symbols = SymbolCatalog::from_yaml(BufReader::new(input))
+                .map_err(|err| format!("could not read symbol export {}: {err}", path.display()))?;
+            let mut root = Module::new("generated", TokenStream::new(), TokenStream::new());
+            for module in catalog::generate(&catalog) {
+                root.add_child(module);
+            }
+            root.add_child(symbols.generate());
+            root
+        }
+        (Region::Global, None) => return Err("provide --symbols for --region global".into()),
+        (Region::Ko, Some(_)) => return Err("--symbols applies only to --region global".into()),
+        (Region::Ko, None) => catalog::generate_korean(&KoreanLayouts::from_upstream(&input)?)?,
+    };
 
-    let mut root = Module::new("generated", TokenStream::new(), TokenStream::new());
-    for module in catalog::generate(&catalog) {
-        root.add_child(module);
-    }
-    root.add_child(symbols.generate());
     destination.emit(&root)
 }

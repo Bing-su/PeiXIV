@@ -1,9 +1,10 @@
+use peixiv_codegen::layout::korean::KoreanLayouts;
 use peixiv_codegen::layout::{EnumLayout, FieldLayout, LayoutCatalog, StructLayout};
 use proc_macro2::TokenStream;
 use quote::quote;
 
 use crate::module::{Module, option, table};
-use crate::native::{Bindings, bind};
+use crate::native::{bind, bind_korean};
 
 pub(crate) fn generate(catalog: &LayoutCatalog) -> [Module; 2] {
     let mut structs: Vec<_> = catalog.structs().iter().collect();
@@ -11,23 +12,81 @@ pub(crate) fn generate(catalog: &LayoutCatalog) -> [Module; 2] {
     let mut enums: Vec<_> = catalog.enums().iter().collect();
     enums.sort_by_key(|layout| &layout.r#type);
 
-    let Bindings {
-        module,
-        struct_names,
-        enum_names,
-    } = bind(&structs, &enums);
+    let bindings = bind(&structs, &enums);
     let struct_entries: Vec<_> = structs
         .into_iter()
-        .zip(struct_names)
-        .map(|(layout, name)| struct_entry(layout, name.as_deref()))
+        .map(|layout| struct_entry(layout, bindings.emitted_name(&layout.r#type).as_deref()))
         .collect();
     let enum_entries: Vec<_> = enums
         .into_iter()
-        .zip(enum_names)
-        .map(|(layout, name)| enum_entry(layout, name.as_deref()))
+        .map(|layout| enum_entry(layout, bindings.emitted_name(&layout.r#type).as_deref()))
         .collect();
 
-    [module, layout_module(&struct_entries, &enum_entries)]
+    [
+        bindings.into_module(),
+        layout_module(&struct_entries, &enum_entries),
+    ]
+}
+
+pub(crate) fn generate_korean(profile: &KoreanLayouts) -> Result<Module, String> {
+    let (native, names) = bind_korean(profile)?;
+    let KoreanLayouts {
+        build,
+        exe_sha256,
+        upstream_revision,
+        structs,
+        ..
+    } = profile;
+    let entries: Vec<_> = structs
+        .iter()
+        .map(|layout| struct_entry(layout, names.get(&layout.r#type).map(String::as_str)))
+        .collect();
+    let mut root = Module::new(
+        "ko",
+        TokenStream::new(),
+        quote! {
+            //! Upstream bindings with layout corrections for the Korean executable below.
+
+            pub const GAME_BUILD: &str = #build;
+            pub const EXE_SHA256: &str = #exe_sha256;
+            pub const AUDITED_UPSTREAM_REVISION: &str = #upstream_revision;
+
+        },
+    );
+    let mut layouts = Module::new(
+        "layouts",
+        quote! { pub },
+        quote! {
+            pub use crate::layouts::{BitFieldLayout, ENUMS, EnumLayout, FieldLayout, StructLayout, get_enum};
+
+            /// Struct layouts with Korean corrections applied.
+            pub use structs::STRUCTS as OVERRIDES;
+
+            /// Looks up a corrected layout, falling back to the upstream layout.
+            #[must_use]
+            pub fn get_struct(type_name: &str) -> Option<&'static StructLayout> {
+                corrected(type_name).or_else(|| crate::layouts::get_struct(type_name))
+            }
+
+            /// Iterates over the upstream catalog with Korean corrections applied.
+            pub fn structs() -> impl Iterator<Item = &'static StructLayout> {
+                crate::layouts::STRUCTS.iter().map(|layout| {
+                    corrected(layout.r#type).unwrap_or(layout)
+                })
+            }
+
+            fn corrected(type_name: &str) -> Option<&'static StructLayout> {
+                OVERRIDES
+                    .binary_search_by_key(&type_name, |layout| layout.r#type)
+                    .ok()
+                    .and_then(|index| OVERRIDES.get(index))
+            }
+        },
+    );
+    layouts.add_child(table("structs", "STRUCTS", "StructLayout", &entries));
+    root.add_child(native);
+    root.add_child(layouts);
+    Ok(root)
 }
 
 fn layout_module(entries: &[TokenStream], enum_entries: &[TokenStream]) -> Module {

@@ -5,6 +5,8 @@ use std::io::Read;
 
 use serde::Deserialize;
 
+pub mod korean;
+
 /// Layouts and enumerations exported by FFXIVClientStructs.
 #[derive(Debug, Deserialize)]
 pub struct LayoutCatalog {
@@ -55,7 +57,7 @@ pub struct EnumLayout {
 }
 
 /// The declared layout of a single structure.
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 pub struct StructLayout {
     pub r#type: String,
     pub name: String,
@@ -79,7 +81,7 @@ pub struct StructLayout {
 }
 
 /// A directly declared field and its position within the containing structure.
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 pub struct FieldLayout {
     pub r#type: String,
     pub name: String,
@@ -98,7 +100,7 @@ pub struct FieldLayout {
 }
 
 /// A named range of bits within a field.
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 pub struct BitFieldLayout {
     pub r#type: String,
     pub name: String,
@@ -109,14 +111,14 @@ pub struct BitFieldLayout {
 }
 
 /// A parameter in a native function declaration.
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 pub struct ParameterLayout {
     pub r#type: String,
     pub name: String,
 }
 
 /// A function at a known byte offset in a vtable.
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 pub struct VirtualFunctionLayout {
     pub name: String,
     pub offset: u32,
@@ -125,7 +127,7 @@ pub struct VirtualFunctionLayout {
 }
 
 /// A member or static member function identified by a signature.
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 pub struct MemberFunctionLayout {
     pub name: String,
     pub signature: String,
@@ -134,7 +136,7 @@ pub struct MemberFunctionLayout {
 }
 
 /// A static member located using a signature.
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 pub struct StaticMemberLayout {
     pub name: String,
     pub signature: String,

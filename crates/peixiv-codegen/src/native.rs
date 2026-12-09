@@ -1,53 +1,119 @@
 mod declaration;
+mod korean;
+
+pub(crate) use korean::bind_korean;
 
 use std::collections::{BTreeMap, HashSet};
 
 use heck::{ToSnakeCase, ToUpperCamelCase};
 use peixiv_codegen::layout::{EnumLayout, StructLayout};
-use proc_macro2::{Ident, TokenStream};
+use proc_macro2::{Ident, Literal, TokenStream};
 use quote::{format_ident, quote};
+use sha2::{Digest, Sha256};
 
 use crate::module::Module;
 
 type NativeModules = BTreeMap<String, BTreeMap<Option<String>, TokenStream>>;
-type EnumTypes<'a> = BTreeMap<&'a str, (Ident, u32)>;
+type NativeTypes<'a> = BTreeMap<&'a str, NativeType>;
 
-pub(crate) struct Bindings {
-    pub(crate) module: Module,
-    pub(crate) struct_names: Vec<Option<String>>,
-    pub(crate) enum_names: Vec<Option<String>>,
+struct NativeType {
+    ident: Ident,
+    size: u32,
+    alignment: u32,
+    fingerprint: [u8; 32],
 }
 
-pub(crate) fn bind(structs: &[&StructLayout], enums: &[&EnumLayout]) -> Bindings {
+pub(crate) struct Bindings<'a> {
+    modules: NativeModules,
+    types: NativeTypes<'a>,
+    struct_names: BTreeMap<&'a str, String>,
+}
+
+impl Bindings<'_> {
+    pub(crate) fn emitted_name(&self, name: &str) -> Option<String> {
+        self.types.get(name).map(|ty| ty.ident.to_string())
+    }
+
+    pub(crate) fn into_module(self) -> Module {
+        let fingerprints: String = self
+            .types
+            .iter()
+            .map(|(name, ty)| {
+                let name = Literal::byte_string(name.as_bytes());
+                let fingerprint = Literal::byte_string(&ty.fingerprint);
+                format!("        {name} => Some({fingerprint}),\n")
+            })
+            .collect();
+        let abi = Module::from_source(
+            "abi",
+            quote! { pub(crate) },
+            format!(
+                "pub(crate) const fn fingerprint(name: &str) -> Option<&'static [u8; 32]> {{\n    match name.as_bytes() {{\n{fingerprints}        _ => None,\n    }}\n}}"
+            ),
+        );
+        let mut module = native_module(self.modules);
+        module.add_child(abi);
+        module
+    }
+}
+
+pub(crate) fn bind<'a>(structs: &[&'a StructLayout], enums: &[&'a EnumLayout]) -> Bindings<'a> {
     let struct_names = native_names(structs.iter().map(|layout| (&layout.name, &layout.r#type)));
     // Preserve the established struct names when an enum wants the same name.
     let mut reserved: HashSet<_> = struct_names.iter().cloned().collect();
     let mut modules = NativeModules::new();
-    let (enum_names, enum_types) = bind_enums(enums, &mut reserved, &mut modules);
+    let enum_types = bind_enums(enums, &mut reserved, &mut modules);
+    let mut struct_types = BTreeMap::new();
     let mut emitted = HashSet::new();
-    let struct_names = structs
+    let struct_names: BTreeMap<_, _> = structs
         .iter()
+        .map(|layout| layout.r#type.as_str())
         .zip(struct_names)
-        .map(|(layout, name)| {
-            let namespace = Namespace::new(layout.namespace.as_deref());
-            let ident = syn::parse_str::<Ident>(&name).ok()?;
-            let tokens = declaration::structure(layout, &ident, |type_name| {
-                let (ident, width) = enum_types.get(type_name)?;
-                let path = namespace.type_path(ident);
-                Some((path, *width))
-            })
-            .ok()?;
-            emitted.insert(name.clone()).then(|| {
-                namespace.insert(&mut modules, tokens);
-                name
-            })
-        })
         .collect();
+    for layout in structs {
+        let namespace = Namespace::new(layout.namespace.as_deref());
+        let Some(name) = struct_names.get(layout.r#type.as_str()) else {
+            continue;
+        };
+        let Ok(ident) = syn::parse_str::<Ident>(name) else {
+            continue;
+        };
+        let Some(size) = layout.size else {
+            continue;
+        };
+        let Ok((tokens, alignment)) = declaration::structure(layout, &ident, |type_name| {
+            let ty = enum_types.get(type_name)?;
+            Some((namespace.type_path(&ty.ident), ty.size))
+        }) else {
+            continue;
+        };
+        if !emitted.insert(name) {
+            continue;
+        }
+        let mut fingerprint = Sha256::new();
+        fingerprint.update(tokens.to_string());
+        for field in &layout.fields {
+            let field_type = field.r#type.strip_suffix('*').unwrap_or(&field.r#type);
+            if let Some(ty) = enum_types.get(field_type.trim_end()) {
+                fingerprint.update(ty.fingerprint);
+            }
+        }
+        struct_types.insert(
+            layout.r#type.as_str(),
+            NativeType {
+                ident,
+                size,
+                alignment,
+                fingerprint: fingerprint.finalize().into(),
+            },
+        );
+        namespace.insert(&mut modules, tokens);
+    }
 
     Bindings {
-        module: native_module(modules),
+        modules,
+        types: enum_types.into_iter().chain(struct_types).collect(),
         struct_names,
-        enum_names,
     }
 }
 
@@ -72,23 +138,30 @@ fn bind_enums<'a>(
     enums: &[&'a EnumLayout],
     reserved: &mut HashSet<String>,
     modules: &mut NativeModules,
-) -> (Vec<Option<String>>, EnumTypes<'a>) {
+) -> NativeTypes<'a> {
     let names = native_names(enums.iter().map(|layout| (&layout.name, &layout.r#type)));
     let mut types = BTreeMap::new();
-    let names = enums
-        .iter()
-        .zip(names)
-        .map(|(layout, name)| {
-            let ident = enum_name(&name, &layout.r#type, reserved)?;
-            let (tokens, width) = declaration::enumeration(layout, &ident)?;
-            Namespace::new(Some(&layout.namespace)).insert(modules, tokens);
-            let name = ident.to_string();
-            reserved.insert(name.clone());
-            types.insert(layout.r#type.as_str(), (ident, width));
-            Some(name)
-        })
-        .collect();
-    (names, types)
+    for (layout, name) in enums.iter().zip(names) {
+        let Some(ident) = enum_name(&name, &layout.r#type, reserved) else {
+            continue;
+        };
+        let Some((tokens, width)) = declaration::enumeration(layout, &ident) else {
+            continue;
+        };
+        let fingerprint = Sha256::digest(tokens.to_string()).into();
+        Namespace::new(Some(&layout.namespace)).insert(modules, tokens);
+        reserved.insert(ident.to_string());
+        types.insert(
+            layout.r#type.as_str(),
+            NativeType {
+                ident,
+                size: width,
+                alignment: width,
+                fingerprint,
+            },
+        );
+    }
+    types
 }
 
 fn enum_name(name: &str, full_name: &str, reserved: &HashSet<String>) -> Option<Ident> {

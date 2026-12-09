@@ -1,6 +1,7 @@
 //! Generated FFXIV client bindings.
 
 mod generated;
+pub mod ko;
 
 pub use generated::{layouts, symbols};
 

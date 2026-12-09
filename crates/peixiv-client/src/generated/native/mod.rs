@@ -6,6 +6,7 @@ pub use self::client_game_inventory_item_id::*;
 pub use self::common::*;
 pub use self::component::*;
 pub use self::helper::*;
+pub(crate) mod abi;
 mod animation;
 mod application;
 mod client;

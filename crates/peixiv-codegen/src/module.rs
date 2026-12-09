@@ -12,12 +12,16 @@ pub(crate) struct Module {
     name: Ident,
     visibility: TokenStream,
     attributes: TokenStream,
-    items: TokenStream,
+    items: String,
     children: Vec<Self>,
 }
 
 impl Module {
     pub(crate) fn new(name: &str, visibility: TokenStream, items: TokenStream) -> Self {
+        Self::from_source(name, visibility, items.to_string())
+    }
+
+    pub(crate) fn from_source(name: &str, visibility: TokenStream, items: String) -> Self {
         Self {
             name: format_ident!("{name}"),
             visibility,
@@ -52,8 +56,11 @@ impl Module {
             } = child;
             quote! { #attributes #visibility mod #name; }
         });
-        let tokens = quote! { #items #(#declarations)* };
-        fs::write(path, format!("{GENERATED_HEADER}\n{tokens}\n"))?;
+        let declarations = quote! { #(#declarations)* };
+        fs::write(
+            path,
+            format!("{GENERATED_HEADER}\n{items} {declarations}\n"),
+        )?;
         for child in &self.children {
             let name = child.name.to_string();
             if child.children.is_empty() {
@@ -93,7 +100,8 @@ pub(crate) fn table(
 
     parent.items = quote! {
         pub static #table_name: &[super::#entry_type] = &[#references];
-    };
+    }
+    .to_string();
     parent
 }
 

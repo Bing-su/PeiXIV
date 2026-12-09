@@ -9,8 +9,7 @@ pub(super) fn structure(
     layout: &StructLayout,
     name: &Ident,
     resolve_enum: impl Fn(&str) -> Option<(TokenStream, u32)>,
-) -> Result<TokenStream, String> {
-    let size = layout.size.ok_or("missing structure size")?;
+) -> Result<(TokenStream, u32), String> {
     if layout.r#union
         || layout.vtable_size.is_some()
         || layout.virtual_functions.is_some()
@@ -18,8 +17,53 @@ pub(super) fn structure(
     {
         return Err("only nonempty structs without a vtable or union are supported".into());
     }
-    let mut ordered: Vec<_> = layout.fields.iter().collect();
-    ordered.sort_by_key(|field| field.offset);
+    let fields = layout.fields.iter().map(|field| {
+        if field.base {
+            return Err(format!(
+                "field {}: base classes are not supported",
+                field.name
+            ));
+        }
+        field_type(field, &mut |name| {
+            let (ty, width) = resolve_enum(name)?;
+            Some((ty, width, width))
+        })
+        .map(|resolved| (field, resolved))
+        .map_err(|err| format!("field {}: {err}", field.name))
+    });
+    let size = layout.size.ok_or("missing structure size")?;
+    emit_structure(name, size, fields.collect::<Result<_, _>>()?)
+}
+
+pub(super) fn projection(
+    layout: &StructLayout,
+    name: &Ident,
+    mut resolve: impl FnMut(&str) -> Option<NativeFieldType>,
+) -> Result<(TokenStream, u32), String> {
+    let size = layout.size.ok_or("missing structure size")?;
+    if layout.r#union {
+        return Err("regional native projections only support structs".into());
+    }
+    let fields = layout
+        .fields
+        .iter()
+        .filter_map(|field| {
+            field_type(field, &mut resolve)
+                .ok()
+                .map(|resolved| (field, resolved))
+        })
+        .collect();
+    emit_structure(name, size, fields)
+}
+
+type NativeFieldType = (TokenStream, u32, u32);
+
+fn emit_structure(
+    name: &Ident,
+    size: u32,
+    mut fields: Vec<(&FieldLayout, NativeFieldType)>,
+) -> Result<(TokenStream, u32), String> {
+    fields.sort_by_key(|(field, _)| field.offset);
 
     let mut names = HashSet::new();
     let mut members = TokenStream::new();
@@ -27,9 +71,7 @@ pub(super) fn structure(
     let mut end = 0;
     let mut alignment = 1;
 
-    for field in ordered {
-        let (ty, width, align) = field_type(field, &resolve_enum)
-            .map_err(|err| format!("field {}: {err}", field.name))?;
+    for (field, (ty, width, align)) in fields {
         let field_name = rust_ident(&field.name.to_snake_case())?;
         if !names.insert(field_name.to_string()) {
             return Err(format!("duplicate Rust field name {field_name}"));
@@ -58,45 +100,46 @@ pub(super) fn structure(
     }
     members.extend(padding(end, size));
     let size = size as usize;
-    let alignment = alignment as usize;
+    let alignment_on_target = alignment as usize;
 
-    Ok(quote! {
-        #[repr(C)]
-        pub struct #name {
-            #members
-        }
+    Ok((
+        quote! {
+            #[repr(C)]
+            pub struct #name {
+                #members
+            }
 
-        const _: () = {
-            assert!(core::mem::size_of::<#name>() == #size);
-            assert!(core::mem::align_of::<#name>() == #alignment);
-            #checks
-        };
-    })
+            const _: () = {
+                assert!(core::mem::size_of::<#name>() == #size);
+                assert!(core::mem::align_of::<#name>() == #alignment_on_target);
+                #checks
+            };
+        },
+        alignment,
+    ))
 }
 
 fn field_type(
     field: &FieldLayout,
-    resolve_enum: &impl Fn(&str) -> Option<(TokenStream, u32)>,
-) -> Result<(TokenStream, u32, u32), String> {
-    if field.base
-        || !field.bits.is_empty()
-        || field.return_type.is_some()
-        || field.parameters.is_some()
-    {
-        return Err("base classes, bitfields and function pointers are not supported".into());
+    resolve_type: &mut impl FnMut(&str) -> Option<NativeFieldType>,
+) -> Result<NativeFieldType, String> {
+    if !field.bits.is_empty() || field.return_type.is_some() || field.parameters.is_some() {
+        return Err("bitfields and function pointers are not supported".into());
     }
 
-    let resolve = |name| resolve_enum(name).map_or_else(|| primitive_type(name), Ok);
+    let mut resolve = |name| {
+        resolve_type(name).map_or_else(
+            || primitive_type(name).map(|(ty, width)| (ty, width, width)),
+            Ok,
+        )
+    };
     let (ty, width, alignment) = match field.r#type.strip_suffix('*') {
         Some("void") => (quote! { *mut core::ffi::c_void }, 8, 8),
         Some(pointee) => {
-            let (ty, _) = resolve(pointee.trim_end())?;
+            let (ty, _, _) = resolve(pointee.trim_end())?;
             (quote! { *mut #ty }, 8, 8)
         }
-        None => {
-            let (ty, width) = resolve(&field.r#type)?;
-            (ty, width, width)
-        }
+        None => resolve(&field.r#type)?,
     };
 
     let Some(count) = field.size else {
@@ -203,7 +246,7 @@ mod tests {
         let catalog = LayoutCatalog::from_yaml(yaml.as_bytes()).map_err(|err| err.to_string())?;
         let layout = catalog.structs().first().ok_or("missing fixture")?;
         let name = rust_ident(&layout.name)?;
-        structure(layout, &name, |_| None).map(|tokens| tokens.to_string())
+        structure(layout, &name, |_| None).map(|(tokens, _)| tokens.to_string())
     }
 
     #[test]
