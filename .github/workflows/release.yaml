@@ -1,0 +1,48 @@
+name: Release App
+
+on:
+  push:
+    branches:
+      - codex/verify-windows-release-zip
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: nu {0}
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: hustcer/setup-nu@v3
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.x
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build app
+        run: cargo build --locked --release -p peixiv-app
+
+      - name: Package Windows ZIP
+        run: |
+          let manifest = glob 'target/release/**/release-bundle.json' | first
+          let bundle = open $manifest | get root
+          ^tar.exe -a -cf peixiv-x86_64-pc-windows-msvc.zip -C target/release peixiv.exe -C $bundle runtime assets
+
+      - uses: actions/attest@v4
+        with:
+          subject-path: peixiv-x86_64-pc-windows-msvc.zip
+
+      - name: Upload Windows ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          path: peixiv-x86_64-pc-windows-msvc.zip
+          archive: false
+          if-no-files-found: error
