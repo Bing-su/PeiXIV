@@ -16,6 +16,7 @@ jobs:
   release:
     runs-on: windows-latest
     permissions:
+      contents: read
       id-token: write
       attestations: write
       artifact-metadata: write
@@ -35,6 +36,20 @@ jobs:
           let manifest = glob 'target/release/**/release-bundle.json' | first
           let bundle = open $manifest | get root
           ^tar.exe -a -cf peixiv-x86_64-pc-windows-msvc.zip -C target/release peixiv.exe -C $bundle runtime assets
+
+      - name: Verify Windows ZIP contents
+        shell: pwsh
+        run: |
+          $archive = 'peixiv-x86_64-pc-windows-msvc.zip'
+          $entries = tar.exe -tf $archive
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($entry in @('peixiv.exe', 'runtime/patch.json', 'runtime/Dalamud.Boot.dll', 'runtime/dotnet/dotnet.exe', 'assets/asset.ver')) {
+            if ($entries -cnotcontains $entry) { throw "Missing ZIP entry: $entry" }
+            Write-Output "Verified ZIP entry: $entry"
+          }
+          $roots = $entries | ForEach-Object { ($_ -split '/')[0] } | Sort-Object -Unique
+          if (Compare-Object @('assets', 'peixiv.exe', 'runtime') $roots -CaseSensitive) { throw "Unexpected ZIP roots: $roots" }
+          Write-Output "Verified ZIP roots: $roots"
 
       - uses: actions/attest@v4
         with:
