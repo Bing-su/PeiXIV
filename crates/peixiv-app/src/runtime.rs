@@ -15,7 +15,7 @@ pub(crate) use session::{Session, SessionStatus};
 const MANAGED_DLL: &str = "FFXIVClientStructs.dll";
 const LOADER: &str = "Dalamud.Injector.dll";
 const BOOT: &str = "Dalamud.Boot.dll";
-const DOTNET: &str = "dotnet/dotnet.exe";
+const RUNTIME_CONFIG: &str = "Dalamud.runtimeconfig.json";
 
 #[derive(Clone, Deserialize)]
 struct PatchManifest {
@@ -40,7 +40,7 @@ impl Bundle {
 
     fn open(root: PathBuf) -> Result<Self> {
         let runtime = root.join("runtime");
-        if ![LOADER, BOOT, DOTNET, "cimgui.dll"]
+        if ![LOADER, BOOT, RUNTIME_CONFIG, "nethost.dll", "cimgui.dll"]
             .iter()
             .all(|name| runtime.join(name).is_file())
             || !root.join("assets/asset.ver").is_file()

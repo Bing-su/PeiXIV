@@ -79,6 +79,12 @@ boot DLL, and places the verified Korean patch in `runtime/`. The Korean game
 build comes from the patch manifest. A new Korean game layout needs updated
 bindings before it can be packaged.
 
+Running Dalamud requires the [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+to be installed on Windows. PeiXIV runs the injector with the registered x64 .NET
+installation. The .NET host checks the required frameworks before running the
+injector's managed code. Dalamud uses standard .NET host discovery inside the
+game process.
+
 For a local build, the Cargo message `PeiXIV release files:` reports the directory
 containing `runtime/` and `assets/`. Distribute both directories together with
 `peixiv.exe`. The GitHub Actions release workflow puts all three at the root

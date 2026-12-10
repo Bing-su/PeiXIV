@@ -9,16 +9,15 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 const UPSTREAM: &str = "https://kamori.goats.dev/Dalamud";
-const DOTNET: &str = "https://builds.dotnet.microsoft.com/dotnet";
 const BOOT_PATCH: &str = include_str!("dalamud-boot.patch");
 
 #[derive(Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 struct Release {
     assembly_version: String,
-    runtime_version: String,
     download_url: String,
 }
 
@@ -83,6 +82,7 @@ pub fn prepare(out: &Path) -> Result<PathBuf, Box<dyn Error>> {
         &inputs.release.assembly_version,
         &staged.path().join("runtime"),
     )?;
+    validate_bundle_files(staged.path())?;
     let cache = CachedBundle {
         inputs,
         root: staged.path().to_owned(),
@@ -97,20 +97,31 @@ pub fn prepare(out: &Path) -> Result<PathBuf, Box<dyn Error>> {
 
 fn cached_bundle(index: &Path, inputs: &BundleInputs) -> Option<PathBuf> {
     let cache: CachedBundle = serde_json::from_slice(&fs::read(index).ok()?).ok()?;
-    (cache.inputs == *inputs
-        && [
-            "runtime/patch.json",
-            "runtime/Dalamud.dll",
-            "runtime/cimgui.dll",
-            "runtime/Dalamud.Boot.dll",
-            "runtime/Dalamud.Injector.dll",
-            "runtime/dotnet/dotnet.exe",
-            "assets/asset.ver",
-            "runtime/FFXIVClientStructs.dll",
-        ]
-        .iter()
-        .all(|file| cache.root.join(file).is_file()))
-    .then_some(cache.root)
+    if cache.inputs != *inputs {
+        return None;
+    }
+    validate_bundle_files(&cache.root).ok()?;
+    Some(cache.root)
+}
+
+fn validate_bundle_files(root: &Path) -> Result<(), Box<dyn Error>> {
+    for file in [
+        "runtime/patch.json",
+        "runtime/Dalamud.dll",
+        "runtime/cimgui.dll",
+        "runtime/Dalamud.Boot.dll",
+        "runtime/Dalamud.Injector.dll",
+        "runtime/Dalamud.runtimeconfig.json",
+        "runtime/nethost.dll",
+        "assets/asset.ver",
+        "runtime/FFXIVClientStructs.dll",
+    ] {
+        let path = root.join(file);
+        if !path.is_file() {
+            return Err(format!("Missing required bundle file: {}", path.display()).into());
+        }
+    }
+    Ok(())
 }
 
 fn prepare_files(
@@ -123,6 +134,7 @@ fn prepare_files(
     } = inputs;
     let runtime = root.join("runtime");
     unpack(agent, &release.download_url, &runtime)?;
+    validate_injector_runtime_config(&runtime)?;
     let patch = tempfile::tempdir_in(root)?;
     let output = patch.path().join("verified");
     let manifest = peixiv_patch::patch(&runtime, &output)?;
@@ -136,22 +148,47 @@ fn prepare_files(
     fs::rename(output.join("FFXIVClientStructs.dll"), dll)?;
     fs::rename(output.join("manifest.json"), runtime.join("patch.json"))?;
 
-    let version = &release.runtime_version;
-    let dotnet = runtime.join("dotnet");
-    for (product, archive) in [
-        ("Runtime", "dotnet-runtime"),
-        ("WindowsDesktop", "windowsdesktop-runtime"),
-    ] {
-        unpack(
-            agent,
-            &format!("{DOTNET}/{product}/{version}/{archive}-{version}-win-x64.zip"),
-            &dotnet,
-        )?;
-    }
     let asset_dir = root.join("assets");
     unpack(agent, &assets.package_url, &asset_dir)?;
     fs::write(asset_dir.join("asset.ver"), assets.version.to_string())?;
     Ok(())
+}
+
+fn validate_injector_runtime_config(runtime: &Path) -> Result<(), Box<dyn Error>> {
+    let mut injector = read_runtime_config(&runtime.join("Dalamud.Injector.runtimeconfig.json"))?;
+    let mut dalamud = read_runtime_config(&runtime.join("Dalamud.runtimeconfig.json"))?;
+    let injector_frameworks = take_frameworks(&mut injector);
+    let dalamud_frameworks = take_frameworks(&mut dalamud);
+    // The injector uses Dalamud's runtimeconfig to check all frameworks before it attaches.
+    if let (Some(injector_frameworks), Some(dalamud_frameworks)) =
+        (injector_frameworks, dalamud_frameworks)
+        && injector == dalamud
+        && !injector_frameworks.is_empty()
+        && injector_frameworks
+            .iter()
+            .all(|framework| dalamud_frameworks.contains(framework))
+    {
+        return Ok(());
+    }
+    Err("Dalamud and its injector have incompatible runtime settings".into())
+}
+
+fn read_runtime_config(path: &Path) -> Result<Value, Box<dyn Error>> {
+    let bytes =
+        fs::read(path).map_err(|error| format!("Failed to read {}: {error}", path.display()))?;
+    serde_json::from_slice(&bytes)
+        .map_err(|error| format!("Failed to parse {}: {error}", path.display()).into())
+}
+
+fn take_frameworks(config: &mut Value) -> Option<Vec<Value>> {
+    let options = config.get_mut("runtimeOptions")?.as_object_mut()?;
+    let mut frameworks = match options.remove("frameworks") {
+        Some(Value::Array(frameworks)) => frameworks,
+        Some(_) => return None,
+        None => Vec::new(),
+    };
+    frameworks.extend(options.remove("framework"));
+    Some(frameworks)
 }
 
 fn unpack(agent: &ureq::Agent, url: &str, destination: &Path) -> Result<(), Box<dyn Error>> {

@@ -11,7 +11,11 @@ path = "src/main.rs"
 
 [dependencies]
 directories = "6"
-gpui-kit = { version = "0.13", default-features = false, features = ["assets", "component", "gpui-pre", "x11"] }
+gpui-kit = {
+  version = "0.13",
+  default-features = false,
+  features = ["assets", "component", "gpui-pre", "x11"],
+}
 hao = "0.0.22"
 miette = { version = "7", default-features = false }
 serde = { version = "1", features = ["derive"] }
@@ -27,7 +31,11 @@ sha2 = { version = "0.11", default-features = false }
 [target.'cfg(all(windows, target_arch = "x86_64"))'.dependencies]
 peixiv-client.workspace = true
 sha2 = { version = "0.11", default-features = false }
-windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_System_Diagnostics_ToolHelp"] }
+windows-registry = "0.101"
+windows-sys = {
+  version = "0.101",
+  features = ["Win32_Foundation", "Win32_System_Diagnostics_ToolHelp"],
+}
 
 [target."cfg(windows)".dependencies]
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }

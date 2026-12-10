@@ -1,14 +1,110 @@
 --- a/Dalamud.Boot/clr_host.cpp
 +++ b/Dalamud.Boot/clr_host.cpp
-@@ -115,5 +115,8 @@
-     SetEnvironmentVariable(L"COMPlus_ETWEnabled", enable_etw ? L"1" : L"0");
+@@ -2,8 +2,5 @@
+
+ #include <cstdio>
+-#include <filesystem>
+ #include <Windows.h>
+-#include <Lmcons.h>
+-#include <Shlobj.h>
+ #include "logging.h"
+
+@@ -27,63 +24,4 @@
+
+ std::optional<CoreCLR> g_clr;
 -
+-static wchar_t* GetRuntimePath()
+-{
+-    int result;
+-    std::wstring buffer;
+-    wchar_t* runtime_path;
+-    wchar_t* _appdata;
+-    DWORD username_len = UNLEN + 1;
+-    wchar_t username[UNLEN + 1];
+-
+-    buffer.resize(0);
+-    result = GetEnvironmentVariableW(L"DALAMUD_RUNTIME", &buffer[0], 0);
+-
+-    if (result)
+-    {
+-        buffer.resize(result); // The first pass returns the required length
+-        result = GetEnvironmentVariableW(L"DALAMUD_RUNTIME", &buffer[0], result);
+-        return _wcsdup(buffer.c_str());
+-    }
+-
+-    // Detect Windows first
+-    // Doesn't work inside app containers without KF_FLAG_DONT_VERIFY
+-    result = SHGetKnownFolderPath(FOLDERID_RoamingAppData, KF_FLAG_DONT_VERIFY, nullptr, &_appdata);
+-
+-    if (result != 0)
+-    {
+-        logging::E("Unable to get RoamingAppData path (err={})", result);
+-        return NULL;
+-    }
+-
+-    std::filesystem::path fs_app_data(_appdata);
+-    runtime_path = _wcsdup(fs_app_data.append("XIVLauncher").append("runtime").c_str());
+-    if (std::filesystem::exists(runtime_path))
+-        return runtime_path;
+-    free(runtime_path);
+-
+-    // Next XLCore on Linux
+-    result = GetUserNameW(username, &username_len);
+-    if (result != 0)
+-    {
+-        logging::E("Unable to get user name (err={})", result);
+-        return NULL;
+-    }
+-
+-    std::filesystem::path homeDir = L"Z:\\home\\" + std::wstring(username);
+-    runtime_path = _wcsdup(homeDir.append(".xlcore").append("runtime").c_str());
+-    if (std::filesystem::exists(runtime_path))
+-        return runtime_path;
+-    free(runtime_path);
+-
+-    // Finally XOM
+-    homeDir = L"Z:\\Users\\" + std::wstring(username);
+-    runtime_path = _wcsdup(homeDir.append("Library").append("Application Suppor").append("XIV on Mac").append("runtime").c_str());
+-    if (std::filesystem::exists(runtime_path))
+-        return runtime_path;
+-    free(runtime_path);
+-
+-    return NULL;
+-}
+
+ HRESULT InitializeClrAndGetEntryPoint(
+@@ -115,27 +53,9 @@
+     SetEnvironmentVariable(L"COMPlus_ETWEnabled", enable_etw ? L"1" : L"0");
+
 -    wchar_t* dotnet_path = GetRuntimePath();
 -
-+
-+    const auto bundled_dotnet = std::filesystem::path(module_path).parent_path() / L"dotnet";
-+    const auto* dotnet_path = std::filesystem::is_directory(bundled_dotnet)
-+        ? bundled_dotnet.c_str()
-+        : GetRuntimePath();
-+
-     if (!dotnet_path || !std::filesystem::exists(dotnet_path))
+-    if (!dotnet_path || !std::filesystem::exists(dotnet_path))
+-    {
+-        logging::E("Error: Unable to find .NET runtime path");
+-        return HRESULT_FROM_WIN32(ERROR_PATH_NOT_FOUND);
+-    }
+-
+-    // =========================================================================== //
+-
+-    logging::I("with dotnet_path: {}", dotnet_path);
+     logging::I("with config_path: {}", runtimeconfig_path);
+     logging::I("with module_path: {}", module_path);
+
+-    get_hostfxr_parameters init_parameters
+-    {
+-        sizeof(get_hostfxr_parameters),
+-        nullptr,
+-        dotnet_path,
+-    };
+-
+     logging::I("Loading hostfxr...");
+-    if ((result = g_clr->load_hostfxr(&init_parameters)) != 0)
++    if ((result = g_clr->load_hostfxr()) != 0)
+     {
+         logging::E("Failed to load the `hostfxr` library (err=0x{:08x})", result);
+@@ -150,4 +70,4 @@
+         sizeof(hostfxr_initialize_parameters),
+         module_path.c_str(),
+-        dotnet_path,
++        nullptr,
+     };

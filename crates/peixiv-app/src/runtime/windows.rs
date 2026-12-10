@@ -11,7 +11,8 @@ use std::{
 };
 
 use directories::BaseDirs;
-use miette::{IntoDiagnostic, Result, WrapErr, miette};
+use miette::{IntoDiagnostic, Result, WrapErr, bail, miette};
+use windows_registry::LOCAL_MACHINE;
 use windows_sys::Win32::{
     Foundation::{ERROR_BAD_LENGTH, ERROR_NO_MORE_FILES, INVALID_HANDLE_VALUE},
     System::Diagnostics::ToolHelp::{
@@ -19,16 +20,38 @@ use windows_sys::Win32::{
     },
 };
 
-use super::{BOOT, Bundle, DOTNET, LOADER, Session};
+use super::{BOOT, Bundle, LOADER, RUNTIME_CONFIG, Session};
 use crate::{
     client::{self, Client},
     file_result,
 };
 
 const PROCESS_CHANGED: &str = "게임이 종료됐거나 프로세스가 바뀌었어요. 다시 감지해 주세요.";
+const SESSION_CONFIG: &str = "dalamudConfig.json";
+const INSTALL_DESKTOP_RUNTIME: &str =
+    "Dalamud와 호환되는 .NET Desktop Runtime (x64)을 설치해 주세요.";
+// .NET apphost exit codes for a missing host library or shared framework.
+const CORE_HOST_LIB_MISSING: i32 = 0x80008083_u32 as i32;
+const FRAMEWORK_MISSING: i32 = 0x80008096_u32 as i32;
 
 fn create_dir(path: &Path) -> Result<()> {
     file_result(path, fs::create_dir_all(path))
+}
+
+fn registered_dotnet_exe() -> Result<PathBuf> {
+    let root = LOCAL_MACHINE
+        .options()
+        .read()
+        .wow64_32()
+        .open(r"SOFTWARE\dotnet\Setup\InstalledVersions\x64")
+        .and_then(|key| key.get_string("InstallLocation"))
+        .into_diagnostic()
+        .wrap_err(INSTALL_DESKTOP_RUNTIME)?;
+    let dotnet = Path::new(&root).join("dotnet.exe");
+    if !dotnet.is_absolute() || !dotnet.is_file() {
+        bail!("{INSTALL_DESKTOP_RUNTIME} 등록된 .NET 경로가 올바르지 않아요. {root}");
+    }
+    Ok(dotnet)
 }
 
 pub(super) fn start(
@@ -38,6 +61,7 @@ pub(super) fn start(
 ) -> Result<Session> {
     let process = client.process.ok_or_else(|| miette!(PROCESS_CHANGED))?;
     client.verify_audited_build(bundle.build())?;
+    let dotnet = registered_dotnet_exe()?;
     let data = BaseDirs::new()
         .ok_or_else(|| miette!("Windows의 로컬 앱 데이터 폴더를 찾을 수 없어요."))?
         .data_local_dir()
@@ -56,7 +80,7 @@ pub(super) fn start(
     let logs = session.join("logs");
     create_dir(&logs)?;
     create_dir(&session.join("plugins"))?;
-    let config = session.join("dalamudConfig.json");
+    let config = session.join(SESSION_CONFIG);
     file_result(&config, fs::write(&config, br#"{"LogLevel":"Verbose"}"#))?;
     let assets = bundle.root.join("assets");
     let assets = file_result(&assets, assets.canonicalize())?;
@@ -74,11 +98,12 @@ pub(super) fn start(
     }
     let _session_path = directory.keep();
     register_logs(&logs);
-    let output = run_loader(&runtime, &session, &assets, &logs, process.pid)?;
+    let output = run_loader(&dotnet, &runtime, &session, &assets, &logs, process.pid)?;
     record_output(logs, output)
 }
 
 fn run_loader(
+    dotnet: &Path,
     runtime: &Path,
     session: &Path,
     assets: &Path,
@@ -86,17 +111,18 @@ fn run_loader(
     pid: u32,
 ) -> Result<Output> {
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    let dotnet = runtime.join(DOTNET);
-    Command::new(&dotnet)
+    Command::new(dotnet)
         .current_dir(runtime)
         .creation_flags(CREATE_NO_WINDOW)
+        .args(["exec", "--runtimeconfig"])
+        .arg(runtime.join(RUNTIME_CONFIG))
         .arg(runtime.join(LOADER))
         .arg("inject")
         .arg(pid.to_string())
         .arg("--no-plugin")
         .arg(option(
             "--dalamud-configuration-path=",
-            &session.join("dalamudConfig.json"),
+            &session.join(SESSION_CONFIG),
         ))
         .arg(option(
             "--dalamud-plugin-directory=",
@@ -119,7 +145,10 @@ fn record_output(logs: PathBuf, result: Output) -> Result<Session> {
             .find(|line| line.contains("Dalamud.Boot::Initialize returned"))
             .map(str::to_owned)
     } else {
-        Some(result.status.to_string())
+        Some(match result.status.code() {
+            Some(CORE_HOST_LIB_MISSING | FRAMEWORK_MISSING) => INSTALL_DESKTOP_RUNTIME.to_owned(),
+            _ => result.status.to_string(),
+        })
     };
     file_result(&command_log, fs::write(&command_log, diagnostics))?;
     match failure {
