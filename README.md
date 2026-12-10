@@ -79,6 +79,8 @@ boot DLL, and places the verified Korean patch in `runtime/`. The Korean game
 build comes from the patch manifest. A new Korean game layout needs updated
 bindings before it can be packaged.
 
-When distributing the executable, place `runtime/` and `assets/` from the
-reported release directory beside it. The app runs that runtime directly and
-stores its session settings and logs under `%LOCALAPPDATA%/PeiXIV`.
+For a local build, the Cargo message `PeiXIV release files:` reports the directory
+containing `runtime/` and `assets/`. Distribute both directories together with
+`peixiv.exe`. The GitHub Actions release workflow puts all three at the root
+of `peixiv-x86_64-pc-windows-msvc.zip`. PeiXIV stores its session settings and logs
+under `%LOCALAPPDATA%/PeiXIV`.

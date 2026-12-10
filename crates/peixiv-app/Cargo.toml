@@ -5,6 +5,10 @@ edition.workspace = true
 repository.workspace = true
 license.workspace = true
 
+[[bin]]
+name = "peixiv"
+path = "src/main.rs"
+
 [dependencies]
 directories = "6"
 gpui-kit = { version = "0.13", default-features = false, features = ["assets", "component", "gpui-pre", "x11"] }
