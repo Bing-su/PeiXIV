@@ -8,15 +8,27 @@ use std::{
     },
     path::{Component, Path, PathBuf},
     process::{Command, Output},
+    ptr, thread,
 };
 
 use directories::BaseDirs;
 use miette::{IntoDiagnostic, Result, WrapErr, bail, miette};
 use windows_registry::LOCAL_MACHINE;
 use windows_sys::Win32::{
-    Foundation::{ERROR_BAD_LENGTH, ERROR_NO_MORE_FILES, INVALID_HANDLE_VALUE},
-    System::Diagnostics::ToolHelp::{
-        CreateToolhelp32Snapshot, MODULEENTRY32W, Module32FirstW, Module32NextW, TH32CS_SNAPMODULE,
+    Foundation::{
+        ERROR_BAD_LENGTH, ERROR_NO_MORE_FILES, ERROR_NOT_ALL_ASSIGNED, INVALID_HANDLE_VALUE, LUID,
+    },
+    Security::{
+        AdjustTokenPrivileges, ImpersonateSelf, LUID_AND_ATTRIBUTES, LookupPrivilegeValueW,
+        SE_DEBUG_NAME, SE_PRIVILEGE_ENABLED, SecurityImpersonation, TOKEN_ADJUST_PRIVILEGES,
+        TOKEN_PRIVILEGES,
+    },
+    System::{
+        Diagnostics::ToolHelp::{
+            CreateToolhelp32Snapshot, MODULEENTRY32W, Module32FirstW, Module32NextW,
+            TH32CS_SNAPMODULE,
+        },
+        Threading::{GetCurrentThread, OpenThreadToken},
     },
 };
 
@@ -88,9 +100,7 @@ pub(super) fn start(
     if !client::still_running(client) {
         return Err(miette!(PROCESS_CHANGED));
     }
-    if boot_loaded(process.pid)
-        .into_diagnostic()
-        .wrap_err("게임에 Dalamud가 로드되어 있는지 확인할 수 없어요.")?
+    if boot_loaded(process.pid).wrap_err("게임에 Dalamud가 로드되어 있는지 확인할 수 없어요.")?
     {
         return Err(miette!(
             "이 게임 프로세스에 이미 Dalamud가 로드되어 있어요."
@@ -218,8 +228,86 @@ fn module_snapshot(pid: u32) -> io::Result<OwnedHandle> {
     }
 }
 
-fn boot_loaded(pid: u32) -> io::Result<bool> {
-    let snapshot = module_snapshot(pid)?;
+fn boot_loaded(pid: u32) -> Result<bool> {
+    let snapshot = match module_snapshot(pid) {
+        Err(error) if error.kind() == io::ErrorKind::PermissionDenied => {
+            // The thread exits after taking the snapshot, discarding its impersonation token.
+            thread::Builder::new()
+                .spawn(move || {
+                    enable_thread_debug_privilege()?;
+                    module_snapshot(pid)
+                        .into_diagnostic()
+                        .wrap_err("디버그 권한으로 게임 모듈 스냅샷을 만들지 못했어요.")
+                })
+                .into_diagnostic()?
+                .join()
+                .map_err(|_| miette!("게임 모듈 확인 작업이 중단됐어요."))?
+        }
+        result => result.into_diagnostic(),
+    }?;
+    scan_boot_modules(&snapshot).into_diagnostic()
+}
+
+fn enable_thread_debug_privilege() -> Result<()> {
+    // SAFETY: The caller is a dedicated thread with no existing impersonation token.
+    if unsafe { ImpersonateSelf(SecurityImpersonation) } == 0 {
+        return Err(io::Error::last_os_error())
+            .into_diagnostic()
+            .wrap_err("ImpersonateSelf");
+    }
+
+    let mut token = ptr::null_mut();
+    // SAFETY: The pseudo-handle refers to the calling thread and does not need closing.
+    let current_thread = unsafe { GetCurrentThread() };
+    // SAFETY: The output is writable and the thread is impersonating its own process token.
+    if unsafe { OpenThreadToken(current_thread, TOKEN_ADJUST_PRIVILEGES, 1, &mut token) } == 0 {
+        return Err(io::Error::last_os_error())
+            .into_diagnostic()
+            .wrap_err("OpenThreadToken");
+    }
+    // SAFETY: OpenThreadToken transferred ownership of the returned real handle.
+    let token = unsafe { OwnedHandle::from_raw_handle(token) };
+
+    let mut luid = LUID::default();
+    // SAFETY: The privilege name is NUL-terminated and the LUID output is writable.
+    if unsafe { LookupPrivilegeValueW(ptr::null(), SE_DEBUG_NAME, &mut luid) } == 0 {
+        return Err(io::Error::last_os_error())
+            .into_diagnostic()
+            .wrap_err("LookupPrivilegeValueW");
+    }
+    let privileges = TOKEN_PRIVILEGES {
+        PrivilegeCount: 1,
+        Privileges: [LUID_AND_ATTRIBUTES {
+            Luid: luid,
+            Attributes: SE_PRIVILEGE_ENABLED,
+        }],
+    };
+    // SAFETY: The token has adjustment access and the input holds exactly one privilege.
+    let adjusted = unsafe {
+        AdjustTokenPrivileges(
+            token.as_raw_handle(),
+            0,
+            &privileges,
+            0,
+            ptr::null_mut(),
+            ptr::null_mut(),
+        )
+    };
+    let error = io::Error::last_os_error();
+    if error.raw_os_error() == Some(ERROR_NOT_ALL_ASSIGNED as i32) {
+        return Err(error).into_diagnostic().wrap_err(
+            "Windows 토큰에 게임 모듈을 읽을 디버그 권한이 없어요. PeiXIV를 관리자 권한으로 실행해 주세요.",
+        );
+    }
+    if adjusted == 0 {
+        return Err(error)
+            .into_diagnostic()
+            .wrap_err("AdjustTokenPrivileges");
+    }
+    Ok(())
+}
+
+fn scan_boot_modules(snapshot: &OwnedHandle) -> io::Result<bool> {
     let mut module = MODULEENTRY32W {
         dwSize: size_of::<MODULEENTRY32W>() as u32,
         ..Default::default()
