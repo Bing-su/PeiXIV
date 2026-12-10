@@ -35,6 +35,7 @@ jobs:
           let manifest = glob 'target/release/**/release-bundle.json' | first
           let bundle = open $manifest | get root
           ^tar.exe -a -cf peixiv-x86_64-pc-windows-msvc.zip -C target/release peixiv.exe -C $bundle runtime assets
+          cp ($bundle | path join 'Dalamud.Boot.pdb') .
 
       - uses: actions/attest@v4
         with:
@@ -44,5 +45,12 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           path: peixiv-x86_64-pc-windows-msvc.zip
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Dalamud Boot symbols
+        uses: actions/upload-artifact@v7
+        with:
+          path: Dalamud.Boot.pdb
           archive: false
           if-no-files-found: error

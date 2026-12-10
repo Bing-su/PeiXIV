@@ -77,11 +77,7 @@ pub fn prepare(out: &Path) -> Result<PathBuf, Box<dyn Error>> {
 
     let staged = tempfile::Builder::new().prefix("peixiv-").tempdir_in(out)?;
     prepare_files(staged.path(), &agent, &inputs)?;
-    build_boot(
-        out,
-        &inputs.release.assembly_version,
-        &staged.path().join("runtime"),
-    )?;
+    build_boot(out, &inputs.release.assembly_version, staged.path())?;
     validate_bundle_files(staged.path())?;
     let cache = CachedBundle {
         inputs,
@@ -106,6 +102,7 @@ fn cached_bundle(index: &Path, inputs: &BundleInputs) -> Option<PathBuf> {
 
 fn validate_bundle_files(root: &Path) -> Result<(), Box<dyn Error>> {
     for file in [
+        "Dalamud.Boot.pdb",
         "runtime/patch.json",
         "runtime/Dalamud.dll",
         "runtime/cimgui.dll",
@@ -134,6 +131,7 @@ fn prepare_files(
     } = inputs;
     let runtime = root.join("runtime");
     unpack(agent, &release.download_url, &runtime)?;
+    remove_runtime_docs_and_symbols(&runtime)?;
     validate_injector_runtime_config(&runtime)?;
     let patch = tempfile::tempdir_in(root)?;
     let output = patch.path().join("verified");
@@ -151,6 +149,21 @@ fn prepare_files(
     let asset_dir = root.join("assets");
     unpack(agent, &assets.package_url, &asset_dir)?;
     fs::write(asset_dir.join("asset.ver"), assets.version.to_string())?;
+    Ok(())
+}
+
+fn remove_runtime_docs_and_symbols(runtime: &Path) -> io::Result<()> {
+    for entry in fs::read_dir(runtime)? {
+        let entry = entry?;
+        let path = entry.path();
+        if path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("xml") || ext.eq_ignore_ascii_case("pdb"))
+            && entry.file_type()?.is_file()
+        {
+            fs::remove_file(path)?;
+        }
+    }
     Ok(())
 }
 
@@ -200,7 +213,7 @@ fn unpack(agent: &ureq::Agent, url: &str, destination: &Path) -> Result<(), Box<
     Ok(())
 }
 
-fn build_boot(out: &Path, version: &str, runtime: &Path) -> Result<(), Box<dyn Error>> {
+fn build_boot(out: &Path, version: &str, root: &Path) -> Result<(), Box<dyn Error>> {
     let work = tempfile::tempdir_in(out)?;
     let source = work.path().join("source");
     run(Command::new("git")
@@ -236,15 +249,12 @@ fn build_boot(out: &Path, version: &str, runtime: &Path) -> Result<(), Box<dyn E
     ]))?;
     fs::copy(
         source.join("bin/Release/Dalamud.Boot.dll"),
-        runtime.join("Dalamud.Boot.dll"),
+        root.join("runtime/Dalamud.Boot.dll"),
     )?;
-    let pdb = runtime.join("Dalamud.Boot.pdb");
-    let rebuilt_pdb = source.join("bin/Release/Dalamud.Boot.pdb");
-    if rebuilt_pdb.is_file() {
-        fs::copy(rebuilt_pdb, pdb)?;
-    } else if pdb.is_file() {
-        fs::remove_file(pdb)?;
-    }
+    fs::copy(
+        source.join("bin/Release/Dalamud.Boot.pdb"),
+        root.join("Dalamud.Boot.pdb"),
+    )?;
     Ok(())
 }
 
