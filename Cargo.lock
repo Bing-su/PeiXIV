@@ -5224,6 +5224,7 @@ name = "peixiv-app"
 version = "0.1.0"
 dependencies = [
  "directories",
+ "dunce",
  "gpui-kit",
  "hao",
  "miette",

@@ -6,7 +6,7 @@ use std::{
         io::{AsRawHandle, FromRawHandle, OwnedHandle},
         process::CommandExt,
     },
-    path::{Path, PathBuf},
+    path::{Component, Path, PathBuf},
     process::{Command, Output},
 };
 
@@ -62,12 +62,14 @@ pub(super) fn start(
     let process = client.process.ok_or_else(|| miette!(PROCESS_CHANGED))?;
     client.verify_audited_build(bundle.build())?;
     let dotnet = registered_dotnet_exe()?;
+    let runtime = bundle.root.join("runtime");
+    let assets = bundle.root.join("assets");
+    let assets = dalamud_asset_path(&assets)?;
     let data = BaseDirs::new()
         .ok_or_else(|| miette!("Windows의 로컬 앱 데이터 폴더를 찾을 수 없어요."))?
         .data_local_dir()
         .join("PeiXIV");
     let _lock = lock_launch(&data, process.pid)?;
-    let runtime = bundle.root.join("runtime");
     let sessions = data.join("sessions");
     create_dir(&sessions)?;
     let directory = file_result(
@@ -82,8 +84,6 @@ pub(super) fn start(
     create_dir(&session.join("plugins"))?;
     let config = session.join(SESSION_CONFIG);
     file_result(&config, fs::write(&config, br#"{"LogLevel":"Verbose"}"#))?;
-    let assets = bundle.root.join("assets");
-    let assets = file_result(&assets, assets.canonicalize())?;
 
     if !client::still_running(client) {
         return Err(miette!(PROCESS_CHANGED));
@@ -98,8 +98,22 @@ pub(super) fn start(
     }
     let _session_path = directory.keep();
     register_logs(&logs);
-    let output = run_loader(&dotnet, &runtime, &session, &assets, &logs, process.pid)?;
+    let output = run_loader(&dotnet, &runtime, &session, assets, &logs, process.pid)?;
     record_output(logs, output)
+}
+
+fn dalamud_asset_path(path: &Path) -> Result<&Path> {
+    // Dalamud appends `..\local`, which is not normalized on a verbatim path.
+    let path = dunce::simplified(path);
+    if let Some(Component::Prefix(prefix)) = path.components().next()
+        && prefix.kind().is_verbatim()
+    {
+        bail!(
+            "Dalamud가 사용할 수 있는 일반 Windows 에셋 경로로 바꿀 수 없어요. PeiXIV를 일반 경로에 풀어 다시 실행해 주세요. {}",
+            path.display()
+        );
+    }
+    Ok(path)
 }
 
 fn run_loader(
@@ -232,5 +246,29 @@ fn boot_loaded(pid: u32) -> io::Result<bool> {
                 Err(error)
             };
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::dalamud_asset_path;
+    use miette::Result;
+    use std::path::Path;
+
+    #[test]
+    fn dalamud_assets_use_normal_windows_paths() -> Result<()> {
+        let normal = Path::new(r"C:\PeiXIV 폴더\assets");
+        let verbatim = Path::new(r"\\?\C:\PeiXIV 폴더\assets");
+        let unc = Path::new(r"\\server\share\PeiXIV\assets");
+        assert_eq!(dalamud_asset_path(normal)?, normal);
+        assert_eq!(dalamud_asset_path(verbatim)?, normal);
+        assert_eq!(dalamud_asset_path(unc)?, unc);
+        Ok(())
+    }
+
+    #[test]
+    fn dalamud_assets_reject_paths_requiring_a_verbatim_prefix() {
+        let path = Path::new(r"\\?\C:\PeiXIV.\assets");
+        assert!(dalamud_asset_path(path).is_err());
     }
 }

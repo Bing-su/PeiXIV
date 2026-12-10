@@ -29,6 +29,7 @@ peixiv-client.workspace = true
 sha2 = { version = "0.11", default-features = false }
 
 [target.'cfg(all(windows, target_arch = "x86_64"))'.dependencies]
+dunce = "1"
 peixiv-client.workspace = true
 sha2 = { version = "0.11", default-features = false }
 windows-registry = "0.101"
