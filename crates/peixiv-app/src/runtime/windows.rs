@@ -103,7 +103,7 @@ pub(super) fn start(
     if boot_loaded(process.pid).wrap_err("게임에 Dalamud가 로드되어 있는지 확인할 수 없어요.")?
     {
         return Err(miette!(
-            "이 게임 프로세스에 이미 Dalamud가 로드되어 있어요."
+            "이 게임에 {BOOT}이 이미 로드되어 있어요. 이전에 Dalamud 초기화가 실패했다면 게임을 종료하고 다시 실행한 뒤 재시도해 주세요."
         ));
     }
     let _session_path = directory.keep();
