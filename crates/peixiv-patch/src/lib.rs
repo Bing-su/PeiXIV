@@ -1,5 +1,6 @@
 mod compatibility;
 mod dalamud;
+mod excel;
 mod layouts;
 mod signatures;
 
@@ -26,6 +27,7 @@ pub fn audited_release() -> Result<Release, Box<dyn Error>> {
 pub fn patch(input: &Path, output: &Path) -> Result<PatchManifest, Box<dyn Error>> {
     let profile = compatibility::load()?;
     let dalamud = dalamud::load(input, Some(&profile))?;
+    excel::apply(&dalamud.core)?;
     signatures::apply(&dalamud, &profile)?;
     let patch = LayoutPatch::apply(&dalamud.client_structs)?;
     let manifest = PatchManifest {
@@ -67,6 +69,7 @@ fn publish(
         .client_structs
         .write_to_path(staged.path().join(CLIENT_STRUCTS_DLL))?;
     let written = dalamud::load(staged.path(), None)?;
+    excel::verify(&written.core)?;
     signatures::verify(&written, profile)?;
     patch.verify(&written.client_structs)?;
     fs::write(
