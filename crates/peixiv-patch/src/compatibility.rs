@@ -34,6 +34,60 @@ pub(crate) struct ClientSignature {
     pub relative_offset: Option<u16>,
 }
 
+impl Compatibility {
+    fn validate_signatures(&self) -> Result<(), String> {
+        for (index, signature) in self.key_state.iter().enumerate() {
+            for (field, pattern) in [
+                ("original", &signature.original),
+                ("korean", &signature.korean),
+            ] {
+                signature_bytes(pattern).map_err(|error| {
+                    format!("invalid key_state[{index}].{field} in compatibility.json ({error})")
+                })?;
+            }
+        }
+
+        for signature in &self.client_structs {
+            let bytes = signature_bytes(&signature.korean).map_err(|error| {
+                format!(
+                    "invalid {} signature in compatibility.json ({error})",
+                    signature.name
+                )
+            })?;
+            // InteropGenerator groups candidates by the first byte before applying the mask.
+            if bytes.first() == Some(&"??") {
+                return Err(format!(
+                    "{} must start with a fixed byte in compatibility.json",
+                    signature.name
+                ));
+            }
+            if let Some(offset) = signature.relative_offset {
+                let start = usize::from(offset);
+                if bytes.get(start..start + 4) != Some(&["??"; 4]) {
+                    return Err(format!(
+                        "{} relative_offset {offset} must point to four wildcard bytes within the unpadded pattern in compatibility.json",
+                        signature.name
+                    ));
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+fn signature_bytes(pattern: &str) -> Result<Vec<&str>, &'static str> {
+    let bytes: Vec<_> = pattern.split(' ').filter(|byte| !byte.is_empty()).collect();
+    if bytes.iter().any(|&byte| {
+        byte != "??" && (byte.len() != 2 || !byte.bytes().all(|digit| digit.is_ascii_hexdigit()))
+    }) {
+        return Err("expected space-separated hexadecimal byte pairs or ??");
+    }
+    if bytes.iter().all(|&byte| byte == "??") {
+        return Err("expected at least one fixed byte");
+    }
+    Ok(bytes)
+}
+
 pub(crate) fn load() -> Result<Compatibility, Box<dyn Error>> {
     let profile: Compatibility = serde_json::from_str(include_str!("../compatibility.json"))?;
     if profile.game_build != peixiv_client::ko::GAME_BUILD
@@ -48,5 +102,52 @@ pub(crate) fn load() -> Result<Compatibility, Box<dyn Error>> {
         )
         .into());
     }
+    profile.validate_signatures()?;
     Ok(profile)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{load, signature_bytes};
+    use std::error::Error;
+
+    #[test]
+    fn rejects_malformed_key_state_signatures() -> Result<(), Box<dyn Error>> {
+        let mut profile = load()?;
+        let key = profile
+            .key_state
+            .first_mut()
+            .ok_or("missing KeyState fixture")?;
+        key.korean = "invalid-signature".to_owned();
+        assert!(matches!(
+            profile.validate_signatures(),
+            Err(error) if error.contains("key_state[0].korean")
+        ));
+        assert!(signature_bytes(" ").is_err());
+        assert!(signature_bytes("?? ??").is_err());
+        assert!(signature_bytes("48\t8D").is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn rejects_offsets_outside_the_displacement() -> Result<(), Box<dyn Error>> {
+        let mut profile = load()?;
+        // The packer would append two more wildcards to this six-byte pattern.
+        for (pattern, offset) in [(None, 24), (Some("48 8D 05 ?? ?? ??"), 3)] {
+            let font = profile
+                .client_structs
+                .iter_mut()
+                .find(|signature| signature.name.ends_with(".GameFontTable"))
+                .ok_or("missing GameFontTable fixture")?;
+            if let Some(pattern) = pattern {
+                font.korean = pattern.to_owned();
+            }
+            font.relative_offset = Some(offset);
+            assert!(matches!(
+                profile.validate_signatures(),
+                Err(error) if error.contains(&format!("GameFontTable relative_offset {offset}"))
+            ));
+        }
+        Ok(())
+    }
 }

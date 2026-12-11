@@ -57,9 +57,10 @@ assembly version and target Korean game build.
    layouts and signatures against the new executable.
 2. For a new Dalamud release, record the versioned distribution ZIP URL and
    the assembly versions and SHA-256 digests of its original DLLs. Recheck
-   the `KeyState` literals and the generated ClientStructs addresses. A
-   ClientStructs `relative_offset` is the byte offset of a signed relative
-   displacement within the match. Leave it out when the match is the address.
+   the `KeyState` literals and the generated ClientStructs addresses. Write
+   patterns as space-separated hex bytes or `??`. A ClientStructs
+   `relative_offset` points to four wildcard bytes in the unpadded pattern.
+   Leave it out when the match is the address.
 3. Run the download and patch commands above, verify that each replacement
    resolves to the intended address on the audited executable, then check
    initialization, keyboard input, and the server info bar on Windows.
