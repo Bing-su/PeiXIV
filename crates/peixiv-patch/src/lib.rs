@@ -1,12 +1,16 @@
+mod compatibility;
 mod dalamud;
 mod layouts;
+mod signatures;
 
 use std::{error::Error, fs, io::ErrorKind, path::Path};
 
 use serde::Serialize;
 use tracing::info;
 
-use crate::dalamud::CLIENT_STRUCTS_DLL;
+use crate::compatibility::Compatibility;
+pub use crate::compatibility::Release;
+use crate::dalamud::{CLIENT_STRUCTS_DLL, DALAMUD_DLL, Distribution};
 use crate::layouts::LayoutPatch;
 
 #[derive(Serialize)]
@@ -15,14 +19,20 @@ pub struct PatchManifest {
     pub korean_game_build: &'static str,
 }
 
+pub fn audited_release() -> Result<Release, Box<dyn Error>> {
+    Ok(compatibility::load()?.release)
+}
+
 pub fn patch(input: &Path, output: &Path) -> Result<PatchManifest, Box<dyn Error>> {
-    let dalamud = dalamud::load(input)?;
+    let profile = compatibility::load()?;
+    let dalamud = dalamud::load(input, Some(&profile))?;
+    signatures::apply(&dalamud, &profile)?;
     let patch = LayoutPatch::apply(&dalamud.client_structs)?;
     let manifest = PatchManifest {
         dalamud_version: dalamud.version.to_string(),
         korean_game_build: peixiv_client::ko::GAME_BUILD,
     };
-    publish(&dalamud.client_structs.write()?, &patch, &manifest, output)?;
+    publish(&dalamud, &patch, &profile, &manifest, output)?;
     info!(
         fields = patch.fields_changed,
         inherited_fields = patch.inherited_fields_changed,
@@ -34,8 +44,9 @@ pub fn patch(input: &Path, output: &Path) -> Result<PatchManifest, Box<dyn Error
 }
 
 fn publish(
-    bytes: &[u8],
+    dalamud: &Distribution,
     patch: &LayoutPatch,
+    profile: &Compatibility,
     manifest: &PatchManifest,
     output: &Path,
 ) -> Result<(), Box<dyn Error>> {
@@ -49,9 +60,15 @@ fn publish(
     let output = parent.join(name);
     fs::create_dir_all(parent)?;
     let staged = tempfile::tempdir_in(parent)?;
-    let dll = staged.path().join(CLIENT_STRUCTS_DLL);
-    fs::write(&dll, bytes)?;
-    patch.verify(&dalamud::read_assembly(&dll)?)?;
+    dalamud
+        .core
+        .write_to_path(staged.path().join(DALAMUD_DLL))?;
+    dalamud
+        .client_structs
+        .write_to_path(staged.path().join(CLIENT_STRUCTS_DLL))?;
+    let written = dalamud::load(staged.path(), None)?;
+    signatures::verify(&written, profile)?;
+    patch.verify(&written.client_structs)?;
     fs::write(
         staged.path().join("manifest.json"),
         serde_json::to_vec_pretty(manifest)?,

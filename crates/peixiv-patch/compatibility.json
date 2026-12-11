@@ -1,0 +1,67 @@
+{
+  "game_build": "2026.11.25.0000.0000",
+  "game_sha256": "68eaee9bb50ebcdcf680287b12804ef32ef99bb33567a18074b40f6f4f0a518e",
+  "release": {
+    "assembly_version": "15.0.4.2",
+    "download_url": "https://kamori.goats.dev/File/Get/2ead3c5917276763cd872c9b8594c66b2e1aae1a7181e6d35aaff3e0111aef08"
+  },
+  "dalamud_sha256": "45a28993f4e7db5cfe1a2040806fcabe1b473f76f6920829ab260fa90395a041",
+  "client_structs_version": "7.58.1.9524",
+  "client_structs_sha256": "2aaf96e82fb0e68f51ceddb6a8efc09c5f0f69b68e3ce647de1b95acbdfde6d4",
+  "key_state": [
+    {
+      "original": "48 8D 0C 85 ?? ?? ?? ?? 8B 04 31 85 C2 0F 85",
+      "korean": "48 8D 0C 85 ?? ?? ?? ?? 8B 04 39 85 C2 0F 85"
+    },
+    {
+      "original": "0F B6 94 33 ?? ?? ?? ?? 84 D2",
+      "korean": "0F B6 B4 3B ?? ?? ?? ?? 40 84 F6"
+    }
+  ],
+  "client_structs": [
+    {
+      "name": "FFXIVClientStructs.FFXIV.Component.GUI.AtkFontManager.GameFontTable",
+      "korean": "48 8D 05 ?? ?? ?? ?? 4C 8D 25 ?? ?? ?? ?? 4C 0F 45 E0 EB 07 4C 8D 25 ?? ?? ?? ?? 48 89 9C 24 68 05 00 00",
+      "relative_offset": 23
+    },
+    {
+      "name": "FFXIVClientStructs.FFXIV.Component.GUI.AtkFontManager.LobbyFontTableStandardResolution",
+      "korean": "48 8D 05 ?? ?? ?? ?? 4C 8D 25 ?? ?? ?? ?? 4C 0F 45 E0 EB 07 4C 8D 25 ?? ?? ?? ?? 48 89 9C 24 68 05 00 00",
+      "relative_offset": 10
+    },
+    {
+      "name": "FFXIVClientStructs.FFXIV.Component.GUI.AtkFontManager.LobbyFontTableHighResolution",
+      "korean": "48 8D 05 ?? ?? ?? ?? 4C 8D 25 ?? ?? ?? ?? 4C 0F 45 E0 EB 07 4C 8D 25 ?? ?? ?? ?? 48 89 9C 24 68 05 00 00",
+      "relative_offset": 3
+    },
+    {
+      "name": "FFXIVClientStructs.FFXIV.Component.GUI.AtkComponentDropDownList.StaticVirtualTable",
+      "korean": "45 33 C9 33 D2 B9 E0 00 00 00 E8 ?? ?? ?? ?? 48 85 C0 0F 84 ?? ?? ?? ?? 48 8D 0D ?? ?? ?? ?? 48 89 58 08 48 89 58 10 48 89 58 18",
+      "relative_offset": 27
+    },
+    {
+      "name": "FFXIVClientStructs.FFXIV.Component.GUI.AtkResNode.IsVisible",
+      "korean": "48 85 C9 74 ?? F7 81 AC 00 00 00 00 00 10 00 74 ?? F7 81 B0 00 00 00 00 00 04 00 75 ?? B8 01 00 00 00 C3 32 C0 C3"
+    },
+    {
+      "name": "FFXIVClientStructs.FFXIV.Client.UI.Shell.RaptureShellModule.ExecuteMacro",
+      "korean": "48 89 5C 24 18 41 56 48 83 EC 20 80 B9 B3 02 00 00 00 4C 8B F2 48 8B D9 74 ?? 80 B9 B2 02 00 00 00"
+    },
+    {
+      "name": "FFXIVClientStructs.FFXIV.Client.UI.Misc.RaptureTextModule.SetGlobalTempEntity1",
+      "korean": "48 89 5C 24 18 55 56 57 41 56 41 57 48 81 EC A0 00 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 90 00 00 00 48 8B 01 45 8B F9 41 8B E8 48 8B F2 4C 8B F1 FF 50 08 48 8B 50 10 48 8B 48 18 48 FF CA"
+    },
+    {
+      "name": "FFXIVClientStructs.FFXIV.Client.UI.Misc.TofuHelper.HandleTofuConfirmationPacket",
+      "korean": "48 83 EC 08 4C 8B 51 10 4D 85 D2 0F 84 ?? ?? ?? ?? 0F B6 42 18 4C 8B 42 10 84 C0 0F 85 ?? ?? ?? ?? 41 38 82 64 39 00 00"
+    },
+    {
+      "name": "FFXIVClientStructs.FFXIV.Client.UI.Agent.CharaSelectCharacterEntry.IsInDifferentRegion",
+      "korean": "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B F9 E8 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B D8 48 85 C0 74 ?? 48 8B 10 48 8B C8 FF 92 E0 00 00 00 0F B7 57 1A"
+    },
+    {
+      "name": "FFXIVClientStructs.FFXIV.Client.Game.UI.ContentsFinderQueueInfo.QueueRoulette",
+      "korean": "4C 8B DC 55 56 41 57 49 8D 6B A8 48 81 EC 40 01 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 45 18 80 79 55 00 44 0F B6 FA 44 88 44 24 60 48 8B F1 0F 85"
+    }
+  ]
+}

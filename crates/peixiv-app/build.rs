@@ -18,10 +18,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             let out = env::var_os("OUT_DIR")
                 .map(PathBuf::from)
                 .ok_or("OUT_DIR is missing")?;
-            // The release feed can change without any local Cargo input changing.
+            // Asset metadata can change without any local Cargo input changing.
             println!(
                 "cargo::rerun-if-changed={}",
-                out.join("check-upstream-release").display()
+                out.join("check-upstream-assets").display()
             );
             let root = bundle::prepare(&out)?;
             println!("cargo::rustc-env=PEIXIV_BUNDLE_DIR={}", root.display());

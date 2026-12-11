@@ -36,19 +36,33 @@ nu scripts/download-dalamud.nu
 cargo run -p peixiv-patch -- --input-dir .game/dalamud/stable --output-dir <new-output-dir>
 ```
 
-The download script uses `unzip` to extract `Dalamud.dll` and
-`FFXIVClientStructs.dll` from the current stable distribution into
-`.game/dalamud/stable/`. The CLI reads both DLLs at runtime. Refreshing the
-download only requires running the CLI again.
+The download script and the Windows release build use the distribution ZIP
+pinned in [compatibility.json](crates/peixiv-patch/compatibility.json). The script
+extracts both managed DLLs into `.game/dalamud/stable/` and checks their SHA-256
+digests before replacing any local files. The patch CLI also checks the
+original DLLs against the profile.
 
 The CLI applies the field offsets and structure sizes in
-`peixiv_client::ko::layouts::OVERRIDES` for Korean client build
-`2026.11.25.0000.0000`. This includes inherited field copies from `AtkModule`
-and `ChangeEventInterface` in `RaptureAtkModule`. It checks that the input DLLs
-match and that the original layout agrees with the catalog, then reopens the
-patched DLL to verify the applied layout. The new output directory contains
-`FFXIVClientStructs.dll` and a `manifest.json` with the Dalamud assembly version
-and the target Korean game build.
+`peixiv_client::ko::layouts::OVERRIDES`, including inherited field copies
+from `AtkModule` and `ChangeEventInterface` in `RaptureAtkModule`.
+It applies the Korean signatures recorded in the profile.
+The CLI reopens both DLLs to verify the changes before publishing
+`Dalamud.dll`, `FFXIVClientStructs.dll`, and `manifest.json` with the Dalamud
+assembly version and target Korean game build.
+
+### Update the compatibility profile
+
+1. For a new Korean executable, update the audited bindings and copy their
+   game build and executable SHA-256 into the profile after verifying the
+   layouts and signatures against the new executable.
+2. For a new Dalamud release, record the versioned distribution ZIP URL and
+   the assembly versions and SHA-256 digests of its original DLLs. Recheck
+   the `KeyState` literals and the generated ClientStructs addresses. A
+   ClientStructs `relative_offset` is the byte offset of a signed relative
+   displacement within the match. Leave it out when the match is the address.
+3. Run the download and patch commands above, verify that each replacement
+   resolves to the intended address on the audited executable, then check
+   initialization, keyboard input, and the server info bar on Windows.
 
 ## PeiXIV desktop
 
@@ -72,12 +86,11 @@ toolchain to prepare a runnable release:
 cargo build --locked --release -p peixiv-app
 ```
 
-Each Windows release build checks the stable Dalamud feed and asset metadata.
+Each Windows release build checks the compatibility profile and asset metadata.
 It reuses the prepared bundle while those inputs and the build tooling stay the
 same. When they change, the build prepares the new bundle, builds the native
-boot DLL, and places the verified Korean patch in `runtime/`. The Korean game
-build comes from the patch manifest. A new Korean game layout needs updated
-bindings before it can be packaged.
+boot DLL from the pinned Dalamud tag, and places the verified Korean patch in
+`runtime/`. The Korean game build comes from the patch manifest.
 
 Running Dalamud requires the [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 to be installed on Windows. PeiXIV runs the injector with the registered x64 .NET

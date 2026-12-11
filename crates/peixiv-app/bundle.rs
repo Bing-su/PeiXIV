@@ -16,13 +16,6 @@ const BOOT_PATCH: &str = include_str!("dalamud-boot.patch");
 
 #[derive(Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
-struct Release {
-    assembly_version: String,
-    download_url: String,
-}
-
-#[derive(Deserialize, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
 struct Assets {
     version: u32,
     package_url: String,
@@ -30,7 +23,7 @@ struct Assets {
 
 #[derive(Deserialize, Serialize, PartialEq, Eq)]
 struct BundleInputs {
-    release: Release,
+    release: peixiv_patch::Release,
     assets: Assets,
     build_script_modified: SystemTime,
 }
@@ -44,6 +37,7 @@ struct CachedBundle {
 pub fn prepare(out: &Path) -> Result<PathBuf, Box<dyn Error>> {
     use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
 
+    let release = peixiv_patch::audited_release()?;
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(180)))
         .tls_config(
@@ -54,9 +48,6 @@ pub fn prepare(out: &Path) -> Result<PathBuf, Box<dyn Error>> {
         )
         .build()
         .into();
-    let version_url = format!("{UPSTREAM}/Release/VersionInfo?track=release");
-    let release: Release =
-        serde_json::from_reader(agent.get(&version_url).call()?.into_body().into_reader())?;
     let assets: Assets = serde_json::from_reader(
         agent
             .get(&format!("{UPSTREAM}/Asset/Meta"))
@@ -135,15 +126,12 @@ fn prepare_files(
     validate_injector_runtime_config(&runtime)?;
     let patch = tempfile::tempdir_in(root)?;
     let output = patch.path().join("verified");
-    let manifest = peixiv_patch::patch(&runtime, &output)?;
-    if manifest.dalamud_version != release.assembly_version {
-        return Err(
-            "The downloaded Dalamud assembly does not match the stable release metadata".into(),
-        );
+    peixiv_patch::patch(&runtime, &output)?;
+    for name in ["Dalamud.dll", "FFXIVClientStructs.dll"] {
+        let dll = runtime.join(name);
+        fs::remove_file(&dll)?;
+        fs::rename(output.join(name), dll)?;
     }
-    let dll = runtime.join("FFXIVClientStructs.dll");
-    fs::remove_file(&dll)?;
-    fs::rename(output.join("FFXIVClientStructs.dll"), dll)?;
     fs::rename(output.join("manifest.json"), runtime.join("patch.json"))?;
 
     let asset_dir = root.join("assets");
