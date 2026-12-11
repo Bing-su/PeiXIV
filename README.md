@@ -45,7 +45,8 @@ original DLLs against the profile.
 The CLI applies the field offsets and structure sizes in
 `peixiv_client::ko::layouts::OVERRIDES`, including inherited field copies
 from `AtkModule` and `ChangeEventInterface` in `RaptureAtkModule`.
-It applies the Korean signatures recorded in the profile.
+It applies the Korean signatures recorded in the profile and the Excel language
+patches in [excel.rs](crates/peixiv-patch/src/excel.rs).
 The CLI reopens both DLLs to verify the changes before publishing
 `Dalamud.dll`, `FFXIVClientStructs.dll`, and `manifest.json` with the Dalamud
 assembly version and target Korean game build.
@@ -58,12 +59,16 @@ assembly version and target Korean game build.
 2. For a new Dalamud release, record the versioned distribution ZIP URL and
    the assembly versions and SHA-256 digests of its original DLLs. Recheck
    the `KeyState` literals and the generated ClientStructs addresses. Write
-   patterns as space-separated hex bytes or `??`. A ClientStructs
+   signature patterns as space-separated hex bytes or `??`. A ClientStructs
    `relative_offset` points to four wildcard bytes in the unpadded pattern.
-   Leave it out when the match is the address.
+   Leave it out when the match is the address. In [excel.rs](crates/peixiv-patch/src/excel.rs),
+   check the Excel lookup targets and call counts. Re-audit the two sheet-name
+   local slots in `TryResolveFixedAutoTranslation`.
 3. Run the download and patch commands above, verify that each replacement
    resolves to the intended address on the audited executable, then check
-   initialization, keyboard input, and the server info bar on Windows.
+   initialization, keyboard input, and the server info bar on Windows. Verify
+   Korean Excel text, including map links and auto-translation entries backed
+   by sheets such as `ClassJob`, `PlaceName`, and `Mount`.
 
 ## PeiXIV desktop
 
