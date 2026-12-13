@@ -4,23 +4,29 @@ use std::{
 };
 
 use miette::{Result, bail};
+use serde::{Deserialize, Serialize};
 #[cfg(windows)]
 use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
 use crate::file_result;
 
+#[cfg(windows)]
+mod windows_process;
+
 const GAME_EXE: &str = "ffxiv_dx11.exe";
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Hash, Serialize)]
 pub struct Process {
     pub pid: u32,
-    started_at: u64,
+    // An earlier development build stored only second-resolution `started_at`.
+    #[serde(default)]
+    creation_time: u64,
 }
 
 #[cfg(any(windows, test))]
 impl Process {
-    pub(crate) fn new(pid: u32, started_at: u64) -> Self {
-        Self { pid, started_at }
+    pub(crate) fn new(pid: u32, creation_time: u64) -> Self {
+        Self { pid, creation_time }
     }
 }
 
@@ -102,7 +108,11 @@ fn client_from_process(process: &sysinfo::Process) -> Option<Client> {
         return None;
     }
     let mut client = Client::from_folder(executable.parent()?).ok()?;
-    client.process = Some(Process::new(process.pid().as_u32(), process.start_time()));
+    client.process = Some(
+        windows_process::identity(process.pid().as_u32())
+            .ok()
+            .flatten()?,
+    );
     Some(client)
 }
 
@@ -113,10 +123,7 @@ pub(crate) fn running_clients(watched: Option<Process>) -> (Vec<Client>, bool) {
     };
     let game_exited = !system.processes().is_empty()
         && watched.is_some_and(|process| {
-            let pid = sysinfo::Pid::from_u32(process.pid);
-            system
-                .process(pid)
-                .is_none_or(|current| current.start_time() != process.started_at)
+            windows_process::identity(process.pid).is_ok_and(|current| current != Some(process))
         });
     let mut clients: Vec<_> = system
         .processes()
@@ -147,6 +154,12 @@ pub(crate) fn still_running(client: &Client) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn old_process_records_do_not_claim_an_exact_identity() {
+        let process: Process = serde_json::from_str(r#"{"pid":42,"started_at":10}"#).unwrap();
+        assert_eq!(process, Process::new(42, 0));
+    }
 
     #[test]
     fn reports_the_version_file_and_its_read_error() {

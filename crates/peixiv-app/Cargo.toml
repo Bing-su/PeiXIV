@@ -33,6 +33,9 @@ dunce = "1"
 peixiv-client.workspace = true
 sha2 = { version = "0.11", default-features = false }
 windows-registry = "0.101"
+
+[target."cfg(windows)".dependencies]
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 windows-sys = {
   version = "0.101",
   features = [
@@ -42,9 +45,6 @@ windows-sys = {
     "Win32_System_Threading",
   ],
 }
-
-[target."cfg(windows)".dependencies]
-sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 
 [target."cfg(windows)".build-dependencies]
 peixiv-patch.workspace = true
