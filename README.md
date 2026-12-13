@@ -75,11 +75,24 @@ assembly version and target Korean game build.
 `peixiv-app` is a GPUI Kit desktop launcher for the audited Korean build. Start
 the game with the Korean launcher, then open PeiXIV and select **Dalamud 실행**.
 PeiXIV checks the running executable and uses the prepared Korean Dalamud
-runtime. The window follows the loader and Dalamud logs. This version uses an
-isolated profile with plugins disabled for each session.
+runtime. Extract the ZIP to a folder you can write to. Next to `peixiv.exe`,
+`dalamud/` holds settings and installed plugins, and `sessions/run-*/logs/`
+holds loader and Dalamud logs for each launch. Keep these directories when
+updating in place, or move the entire folder to take them with you. Each folder
+can connect to one running game at a time. `sessions/active.json` records
+the profile reservation and the location of the most recent logs.
+
+PeiXIV reports the outcome of each launch request. A completed loader does
+not guarantee that Dalamud finished initializing. If Boot is already loaded,
+PeiXIV leaves the existing logs intact and skips the loader. If initialization
+failed, restart the game before trying again. Reopening PeiXIV starts in the
+idle state and keeps the latest logs available.
+
 Select a game folder to check the installation path and build while the game is closed.
-Use **진단 내보내기** to save a JSON file with the current game detection,
-Dalamud version, last launch status, and excerpts from that launch's logs.
+Use **진단 내보내기** to save a JSON file with current game detection,
+Dalamud version, the last launch request in this window, and log excerpts.
+The log source includes its own PID and run ID because a rejected request
+can leave logs from a previous launch in place.
 You can attach the file to a support chat.
 
 Build the diagnostic window with `cargo run --locked -p peixiv-app`. Desktop
@@ -107,5 +120,4 @@ game process.
 For a local build, the Cargo message `PeiXIV release files:` reports the directory
 containing `runtime/` and `assets/`. Distribute both directories together with
 `peixiv.exe`. The GitHub Actions release workflow puts all three at the root
-of `peixiv-x86_64-pc-windows-msvc.zip`. PeiXIV stores its session settings and logs
-under `%LOCALAPPDATA%/PeiXIV`.
+of `peixiv-x86_64-pc-windows-msvc.zip`.
