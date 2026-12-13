@@ -9,7 +9,7 @@ use std::{io, path::Path};
 use gpui_kit::{
     App, AppContext, Bounds, TaskExt, TitlebarOptions, WindowBounds, WindowOptions,
     component::{Theme, ThemeMode},
-    px, size,
+    px, rgb, size,
 };
 use miette::{IntoDiagnostic, WrapErr};
 #[cfg(any(test, all(windows, target_arch = "x86_64")))]
@@ -24,14 +24,20 @@ fn main() {
     gpui_kit::application().run(|cx: &mut App| {
         gpui_kit::init(cx);
         Theme::change(ThemeMode::Dark, None, cx);
+        Theme::update(cx, |theme| {
+            theme.button_primary = rgb(0x91e6c6).into();
+            theme.button_primary_foreground = rgb(0x102c24).into();
+            theme.button_primary_hover = rgb(0xb5f7e0).into();
+            theme.button_primary_active = rgb(0x70cfad).into();
+        });
         gpui_kit::open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
                     None,
-                    size(px(700.), px(590.)),
+                    size(px(560.), px(440.)),
                     cx,
                 ))),
-                window_min_size: Some(size(px(480.), px(460.))),
+                window_min_size: Some(size(px(460.), px(400.))),
                 titlebar: Some(TitlebarOptions {
                     title: Some("PeiXIV".into()),
                     ..Default::default()
@@ -39,7 +45,7 @@ fn main() {
                 ..Default::default()
             },
             cx,
-            |_, cx| cx.new(Launcher::new),
+            |window, cx| cx.new(|cx| Launcher::new(window, cx)),
         )
         .detach_and_log_err(cx);
         cx.activate(true);

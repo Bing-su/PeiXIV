@@ -150,10 +150,10 @@ impl Sessions {
         file_result(&path, fs::remove_file(&path))
     }
 
-    pub(super) fn recent_logs(&self) -> Result<Option<(u32, PathBuf)>> {
+    pub(super) fn recent_logs(&self) -> Result<Option<(Process, PathBuf)>> {
         Ok(self
             .active()?
-            .map(|active| (active.process.pid, self.logs(&active))))
+            .map(|active| (active.process, self.logs(&active))))
     }
 
     pub(super) fn logs(&self, active: &ActiveSession) -> PathBuf {
@@ -250,7 +250,7 @@ mod tests {
         let reopened = Sessions::new(&exe).unwrap();
         assert_eq!(
             reopened.recent_logs().unwrap(),
-            Some((1, storage.logs(&previous)))
+            Some((process, storage.logs(&previous)))
         );
         assert!(reopened.active().unwrap().unwrap().released);
     }
@@ -278,7 +278,7 @@ mod tests {
         assert!(storage.active().unwrap().unwrap().released);
         assert_eq!(
             storage.recent_logs().unwrap(),
-            Some((1, storage.logs(&next)))
+            Some((process, storage.logs(&next)))
         );
         assert_eq!(
             fs::read(storage.logs(&first).join("loader-output.log")).unwrap(),

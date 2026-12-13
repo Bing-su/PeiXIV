@@ -20,7 +20,7 @@ use crate::{client::Client, file_result};
 )]
 pub(crate) enum LaunchOutcome {
     Started,
-    AlreadyLoaded,
+    AlreadyLoaded { previous_logs: Option<PathBuf> },
 }
 
 const MANAGED_DLL: &str = "FFXIVClientStructs.dll";
@@ -139,7 +139,7 @@ impl Bundle {
     }
 }
 
-pub(crate) fn recent_logs() -> Result<Option<(u32, PathBuf)>> {
+pub(crate) fn recent_logs() -> Result<Option<(crate::client::Process, PathBuf)>> {
     #[cfg(all(windows, target_arch = "x86_64"))]
     {
         windows::sessions()?.recent_logs()

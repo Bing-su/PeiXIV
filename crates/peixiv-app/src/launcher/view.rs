@@ -1,238 +1,185 @@
+mod diagnostics;
+mod home;
+mod settings;
+
 use gpui_kit::component::{
     Disableable,
     button::{Button, ButtonVariants},
 };
 use gpui_kit::{
-    Context, Div, InteractiveElement, IntoElement, ParentElement, Render,
+    Context, Div, FontWeight, InteractiveElement, IntoElement, ParentElement, Render,
     StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder, px, rgb,
 };
 
-use super::{CAN_LOAD, Launcher, launch::LaunchState};
+use super::{Launcher, Page};
 
-const PANEL: u32 = 0x1c2828;
-const BACKGROUND: u32 = 0x111a1a;
-const LINE: u32 = 0x334747;
-const MAIN: u32 = 0xf3f8f3;
-const MUTED: u32 = 0xb0c3c1;
-const MINT: u32 = 0xa6e7c7;
-const AMBER: u32 = 0xffd19a;
-
-impl Launcher {
-    fn controls(&self, cx: &mut Context<Self>) -> Div {
-        div()
-            .flex()
-            .flex_wrap()
-            .gap(px(8.))
-            .items_center()
-            .child(
-                Button::new("start")
-                    .primary()
-                    .label("Dalamud 실행")
-                    .disabled(self.start_target().is_none())
-                    .on_click(cx.listener(|this, _, _, cx| this.start(cx))),
-            )
-            .child(
-                Button::new("choose")
-                    .label("게임 폴더 선택")
-                    .on_click(cx.listener(|this, _, _, cx| this.choose_folder(cx))),
-            )
-            .when(self.selected_dir.is_some(), |el| {
-                el.child(
-                    Button::new("automatic")
-                        .label("자동 감지")
-                        .on_click(cx.listener(|this, _, _, cx| this.set_folder(None, cx))),
-                )
-            })
-            .when_some(self.launch.logs().map(|(_, logs)| logs), |el, logs| {
-                let logs = logs.to_owned();
-                el.child(
-                    Button::new("logs")
-                        .label("최근 로그 열기")
-                        .on_click(move |_, _, cx| cx.reveal_path(&logs)),
-                )
-            })
-            .child(
-                Button::new("export-diagnostics")
-                    .label("진단 내보내기")
-                    .disabled(self.diagnostic_export.is_pending())
-                    .on_click(cx.listener(|this, _, _, cx| this.export_diagnostics(cx))),
-            )
-    }
-
-    fn game_details(&self) -> (String, String) {
-        if let Some(client) = self.target() {
-            let state = match &client.process {
-                Some(process) => format!("실행 중 · PID {}", process.pid),
-                None => "설치됨 · 게임 대기 중".to_owned(),
-            };
-            return (
-                state,
-                format!("{}\n{}", client.build, client.executable.display()),
-            );
-        }
-        match &self.discovery {
-            None => (
-                "찾는 중".into(),
-                "게임 클라이언트를 확인하고 있어요.".into(),
-            ),
-            Some(Err(error)) => ("게임 대기 중".into(), format!("{error:#}")),
-            Some(Ok(clients)) if clients.is_empty() => (
-                "게임 대기 중".into(),
-                "한국판 공식 런처에서 게임을 시작하거나 설치 폴더를 선택하세요.".into(),
-            ),
-            Some(Ok(clients)) => (
-                format!("클라이언트 {}개 발견", clients.len()),
-                "Dalamud를 연결할 게임을 선택하세요.".into(),
-            ),
-        }
-    }
-
-    fn process_choices(&self, cx: &mut Context<Self>) -> Div {
-        div()
-            .flex()
-            .flex_wrap()
-            .gap(px(8.))
-            .children(self.clients().iter().filter_map(|client| {
-                let process = client.process?;
-                Some(
-                    Button::new(("game-process", process.pid as usize))
-                        .label(format!("PID {}", process.pid))
-                        .on_click(cx.listener(move |view, _, _, cx| {
-                            view.selected_process = Some(process);
-                            cx.notify();
-                        })),
-                )
-            }))
-    }
-
-    fn runtime_details(&self) -> (String, String) {
-        match &self.bundle {
-            None => ("배포판 확인 중".into(), String::new()),
-            Some(Err(error)) => ("확인 필요".into(), format!("{error:#}")),
-            Some(Ok(bundle)) => {
-                let status = match self.target() {
-                    Some(client) if client.build != bundle.build() => "게임 빌드가 달라요",
-                    _ => "배포판 확인됨",
-                };
-                (
-                    status.into(),
-                    format!(
-                        "Dalamud {} · 대상 빌드 {}",
-                        bundle.version(),
-                        bundle.build()
-                    ),
-                )
-            }
-        }
-    }
-
-    fn log_details(&self) -> (String, String) {
-        match &self.launch.state {
-            LaunchState::Idle if !CAN_LOAD => ("Windows x64에서 실행 가능".into(), String::new()),
-            LaunchState::Idle => ("실행 대기 중".into(), String::new()),
-            LaunchState::Starting { pid, .. } => ("Dalamud 실행 중".into(), format!("PID {pid}")),
-            LaunchState::Started { pid } => ("로더 실행 완료".into(), format!("PID {pid}")),
-            LaunchState::AlreadyLoaded { pid } => (
-                "이미 로드되어 있어요".into(),
-                format!(
-                    "PID {pid} · 이전에 Dalamud 초기화가 실패했다면 게임을 종료하고 다시 실행한 뒤 재시도해 주세요."
-                ),
-            ),
-            LaunchState::Failed { pid, error } => {
-                ("실행 실패".into(), format!("PID {pid} · {error}"))
-            }
+impl crate::runtime::dotnet::Compatibility {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Checking => "확인 중",
+            Self::Unavailable => "확인 불가",
+            Self::MissingHost => "x64 호스트 없음",
+            Self::MissingFramework => "필수 런타임 누락",
+            Self::Incompatible => "호환 버전 없음",
+            Self::Compatible => "사전 검사 통과",
+            Self::HostCheck => "실행 시 .NET 호스트에서 확인",
         }
     }
 }
 
-fn row(label: &'static str, (state, detail): (String, String)) -> Div {
+const BACKGROUND: u32 = 0x151b21;
+const LINE: u32 = 0x30383e;
+const MAIN: u32 = 0xf4f7fa;
+const MUTED: u32 = 0xb8c4ce;
+const MINT: u32 = 0x91e6c6;
+const AMBER: u32 = 0xffbf85;
+
+impl Launcher {
+    fn navigate(id: &'static str, label: &'static str, page: Page, cx: &Context<Self>) -> Button {
+        Button::new(id)
+            .ghost()
+            .label(label)
+            .on_click(cx.listener(move |view, _, _, cx| {
+                view.page = page;
+                view.copy_feedback = None;
+                cx.notify();
+            }))
+    }
+}
+
+fn recheck(cx: &Context<Launcher>, disabled: bool) -> Button {
+    Button::new("recheck")
+        .ghost()
+        .label("다시 확인")
+        .disabled(disabled)
+        .on_click(cx.listener(|view, _, _, cx| view.check_dotnet(cx)))
+}
+
+fn open_folder(id: &'static str, label: &'static str, path: std::path::PathBuf) -> Button {
+    Button::new(id)
+        .label(label)
+        .disabled(!path.is_dir())
+        .on_click(move |_, _, cx| cx.open_with_system(&path))
+}
+
+fn column() -> Div {
+    div().flex().flex_col().gap(px(10.)).flex_shrink_0()
+}
+
+fn bar() -> Div {
     div()
         .flex()
-        .flex_col()
-        .gap(px(5.))
-        .py(px(15.))
-        .border_b_1()
+        .flex_wrap()
+        .items_center()
+        .justify_between()
+        .gap(px(6.))
+        .text_size(px(14.))
+        .text_color(rgb(MUTED))
+}
+
+fn heading(title: &'static str) -> Div {
+    div()
+        .text_size(px(24.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .child(title)
+}
+
+fn hint(text: impl Into<String>) -> Div {
+    div()
+        .text_color(rgb(MUTED))
+        .text_size(px(14.))
+        .child(text.into())
+}
+
+fn row(label: &'static str, value: impl Into<String>) -> Div {
+    bar()
+        .border_t_1()
         .border_color(rgb(LINE))
-        .child(div().text_size(px(12.)).text_color(rgb(MUTED)).child(label))
-        .child(
-            div()
-                .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                .child(state),
-        )
-        .when(!detail.is_empty(), |el| {
-            el.child(
-                div()
-                    .text_size(px(13.))
-                    .text_color(rgb(MUTED))
-                    .child(detail),
-            )
-        })
+        .pt(px(9.))
+        .child(label)
+        .child(div().max_w_full().text_color(rgb(MAIN)).child(value.into()))
 }
 
 impl Render for Launcher {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let game = self.game_details();
-        let runtime = self.runtime_details();
-        let logs = self.log_details();
+        let (id, content) = match self.page {
+            Page::Home => ("home", self.home_view(cx)),
+            Page::Settings => ("settings", self.settings_view(cx)),
+            Page::Diagnostics => ("diagnostics", self.diagnostics_view(cx)),
+        };
+        let version = match &self.bundle {
+            Some(Ok(bundle)) => format!("Dalamud {}", bundle.version()),
+            _ => format!("PeiXIV {}", env!("CARGO_PKG_VERSION")),
+        };
+        let nav = if self.page == Page::Home {
+            Self::navigate(
+                "settings-link",
+                if self.settings.has_save_error() {
+                    "저장 실패 · 설정 확인"
+                } else if self.settings.read_error.is_some() {
+                    "설정 복구"
+                } else if self.settings.folder.is_some() {
+                    "게임 위치 · 폴더 지정   /   설정"
+                } else {
+                    "게임 위치 · 자동 감지   /   설정"
+                },
+                Page::Settings,
+                cx,
+            )
+            .disabled(self.launch.is_starting())
+        } else {
+            Self::navigate("back", "← 실행 화면", Page::Home, cx)
+        };
         div()
-            .id("launcher")
             .flex()
             .flex_col()
             .size_full()
-            .overflow_y_scroll()
             .bg(rgb(BACKGROUND))
             .text_color(rgb(MAIN))
-            .px(px(32.))
-            .py(px(26.))
-            .gap(px(20.))
+            .child(
+                bar()
+                    .flex_shrink_0()
+                    .px(px(22.))
+                    .py(px(10.))
+                    .border_b_1()
+                    .border_color(rgb(LINE))
+                    .child(
+                        div()
+                            .text_size(px(19.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(rgb(MINT))
+                            .child("◇  PeiXIV"),
+                    )
+                    .child(nav),
+            )
             .child(
                 div()
+                    .id(id)
                     .flex()
                     .flex_col()
-                    .gap(px(4.))
-                    .child(
-                        div()
-                            .text_size(px(30.))
-                            .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                            .text_color(rgb(MINT))
-                            .child("PeiXIV"),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(14.))
-                            .text_color(rgb(MUTED))
-                            .child("한국판 Dalamud 실행기"),
-                    ),
+                    .flex_1()
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .px(px(28.))
+                    .py(px(22.))
+                    .child(content),
             )
             .child(
                 div()
-                    .bg(rgb(PANEL))
-                    .border_1()
-                    .border_color(rgb(LINE))
-                    .rounded(px(12.))
-                    .px(px(20.))
-                    .child(row("게임 클라이언트", game))
-                    .child(row("Dalamud 배포판", runtime))
-                    .child(row("최근 실행", logs)),
+                    .flex_shrink_0()
+                    .bg(rgb(0x10161c))
+                    .px(px(22.))
+                    .py(px(8.))
+                    .child(if self.page == Page::Diagnostics {
+                        self.diagnostic_actions(cx)
+                    } else {
+                        bar().child(version).child(Self::navigate(
+                            "diag",
+                            "진단  ›",
+                            Page::Diagnostics,
+                            cx,
+                        ))
+                    }),
             )
-            .when(self.clients().len() > 1, |el| {
-                el.child(self.process_choices(cx))
-            })
-            .child(self.controls(cx))
-            .when_some(self.diagnostic_export.message(), |el, message| {
-                el.child(
-                    div()
-                        .text_size(px(13.))
-                        .text_color(rgb(MUTED))
-                        .child(message),
-                )
-            })
-            .when(self.picker_failed, |el| {
-                el.child(
-                    div().text_size(px(13.)).text_color(rgb(AMBER)).child(
-                        "폴더 선택기를 열 수 없어요. 게임을 실행하면 자동으로 다시 감지해요.",
-                    ),
-                )
-            })
     }
 }

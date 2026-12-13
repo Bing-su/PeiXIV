@@ -12,8 +12,14 @@ use miette::{IntoDiagnostic, Result};
 use serde::Serialize;
 use serde_json::{Value, json};
 
-use super::{CAN_LOAD, Launcher};
-use crate::file_result;
+use super::{CAN_LOAD, LaunchState, Launcher};
+use crate::{
+    file_result,
+    runtime::{
+        dotnet::{Compatibility, Requirements},
+        error::FailureKind,
+    },
+};
 
 const FILE_NAME: &str = "peixiv-diagnostics.json";
 const LOG_TAIL_BYTES: u64 = 64 * 1024;
@@ -23,6 +29,11 @@ const SESSION_LOGS: [&str; 4] = [
     "dalamud.boot.log",
     "dalamud.log",
 ];
+
+enum Destination {
+    Clipboard,
+    File,
+}
 
 #[derive(Default)]
 pub(super) enum Export {
@@ -76,7 +87,8 @@ impl Launcher {
         cx.spawn(async move |this, cx| {
             let export = match destination.await {
                 Ok(Ok(Some(path))) => {
-                    let report = this.update(cx, |view, _| view.diagnostic_report())?;
+                    let report =
+                        this.update(cx, |view, _| view.diagnostic_report(Destination::File))?;
                     cx.background_spawn(Export::save(report, path)).await
                 }
                 Ok(Ok(None)) => Export::Idle,
@@ -91,7 +103,36 @@ impl Launcher {
         .detach_and_log_err(cx);
     }
 
-    fn diagnostic_report(&self) -> Report {
+    pub(super) fn diagnostic_summary(&self) -> String {
+        serde_json::to_string_pretty(&self.diagnostic_report(Destination::Clipboard))
+            .unwrap_or_else(|error| error.to_string())
+    }
+
+    fn last_request(&self, destination: Destination) -> (Value, Option<FailureKind>) {
+        let Some(attempt) = &self.launch.last else {
+            return (json!({"status": "idle"}), None);
+        };
+        let pid = attempt.target.pid;
+        let status = match &attempt.state {
+            LaunchState::Starting => "starting",
+            LaunchState::Started => "started",
+            LaunchState::AlreadyLoaded => "already_loaded",
+            LaunchState::Failed { kind, error } => {
+                // Loader output can appear in the full error, even without attached logs.
+                let message = match destination {
+                    Destination::Clipboard => kind.to_string(),
+                    Destination::File => error.clone(),
+                };
+                return (
+                    json!({"status": "failed", "pid": pid, "error": message}),
+                    Some(*kind),
+                );
+            }
+        };
+        (json!({"status": status, "pid": pid}), None)
+    }
+
+    fn game_report(&self) -> Value {
         let (discovery_status, discovery_error) = match &self.discovery {
             None => ("scanning", None),
             Some(Err(error)) => ("failed", Some(format!("{error:#}"))),
@@ -106,17 +147,21 @@ impl Launcher {
                     "executable": client.executable.to_string_lossy(),
                     "build": client.build,
                     "pid": client.process.map(|process| process.pid),
+                    "restart_required": client.process.is_some_and(|p| self.launch.needs_restart(p)),
                 })
             })
             .collect();
-        let game = json!({
+        json!({
             "status": discovery_status,
             "error": discovery_error,
-            "selected_folder": self.selected_dir.as_ref().map(|path| path.to_string_lossy()),
+            "selected_folder": self.settings.folder.as_deref().map(|path| path.to_string_lossy()),
             "target_pid": self.target().and_then(|client| client.process).map(|process| process.pid),
             "clients": clients,
-        });
-        let dalamud = match &self.bundle {
+        })
+    }
+
+    fn dalamud_report(&self) -> Value {
+        match &self.bundle {
             None => json!({ "status": "checking" }),
             Some(Err(error)) => json!({ "status": "unavailable", "error": format!("{error:#}") }),
             Some(Ok(bundle)) => json!({
@@ -125,7 +170,31 @@ impl Launcher {
                 "korean_game_build": bundle.build(),
                 "target_build_matches": self.target().map(|client| client.build == bundle.build()),
             }),
-        };
+        }
+    }
+
+    fn dotnet_report(&self) -> Value {
+        #[derive(Serialize)]
+        struct RuntimeReport<'a> {
+            #[serde(flatten)]
+            observation: &'a super::Dotnet,
+            requirements: Option<&'a Requirements>,
+            compatibility: Option<Compatibility>,
+        }
+        let requirements = self
+            .bundle
+            .as_ref()
+            .and_then(|b| b.as_ref().ok())
+            .map(|b| &b.requirements);
+        json!(RuntimeReport {
+            observation: &self.dotnet,
+            requirements,
+            compatibility: requirements.map(|r| self.dotnet.compatibility(r))
+        })
+    }
+
+    fn diagnostic_report(&self, destination: Destination) -> Report {
+        let (last_launch, failure_kind) = self.last_request(destination);
         let log_source = self.launch.logs();
         Report {
             app_version: env!("CARGO_PKG_VERSION"),
@@ -136,18 +205,21 @@ impl Launcher {
             os: env::consts::OS,
             arch: env::consts::ARCH,
             launch_supported: CAN_LOAD,
-            game,
-            dalamud,
-            last_launch: json!(&self.launch.state),
-            logs_source: log_source.map(|(pid, path)| json!({ "pid": pid, "run": run_name(path) })),
-            logs_dir: log_source.map(|(_, path)| path.to_owned()),
+            game: self.game_report(),
+            dalamud: self.dalamud_report(),
+            dotnet: self.dotnet_report(),
+            last_launch,
+            failure_kind,
+            settings_read_error: self.settings.read_error.clone(),
+            settings_save_error: self.settings.save_error(),
+            logs_from_last_request: log_source.as_ref().map(|s| s.current),
+            logs_source: log_source
+                .as_ref()
+                .map(|s| json!({ "pid": s.process.pid, "run": s.run() })),
+            logs_dir: log_source.map(|s| s.path.to_owned()),
             logs: Vec::new(),
         }
     }
-}
-
-fn run_name(logs: &Path) -> Option<&str> {
-    logs.parent()?.file_name()?.to_str()
 }
 
 #[derive(Serialize)]
@@ -159,7 +231,12 @@ struct Report {
     launch_supported: bool,
     game: Value,
     dalamud: Value,
+    dotnet: Value,
     last_launch: Value,
+    failure_kind: Option<FailureKind>,
+    settings_read_error: Option<String>,
+    settings_save_error: Option<String>,
+    logs_from_last_request: Option<bool>,
     logs_source: Option<Value>,
     #[serde(skip)]
     logs_dir: Option<PathBuf>,
@@ -215,27 +292,59 @@ mod tests {
     use crate::runtime::LaunchOutcome;
 
     #[test]
+    fn clipboard_uses_the_failure_label_and_only_export_includes_raw_output() {
+        let mut launcher = Launcher::default();
+        launcher.launch.begin(crate::client::Process::new(2, 11));
+        let raw = "Dalamud.Boot::Initialize returned 1 (private detail)";
+        launcher.launch.finish(Err(
+            miette::miette!("{raw}").wrap_err(FailureKind::Initialization)
+        ));
+        let summary = launcher.diagnostic_summary();
+        assert!(!summary.contains("private detail"));
+        let copy: Value = serde_json::from_str(&summary).unwrap();
+        assert_eq!(
+            copy["last_launch"]["error"],
+            FailureKind::Initialization.to_string()
+        );
+        let directory = tempfile::tempdir().unwrap();
+        let report = export(&launcher, directory.path());
+        assert!(
+            report["last_launch"]["error"]
+                .as_str()
+                .unwrap()
+                .contains(raw)
+        );
+    }
+
+    #[test]
     fn already_loaded_and_early_failures_preserve_previous_logs() {
         let directory = tempfile::tempdir().unwrap();
         let logs = directory.path().join("run-first/logs");
         fs::create_dir_all(&logs).unwrap();
         fs::write(logs.join("dalamud.log"), "previous log").unwrap();
         let mut launcher = Launcher::default();
-        launcher.launch.begin(1).set(logs).unwrap();
+        launcher
+            .launch
+            .begin(crate::client::Process::new(1, 10))
+            .set(logs)
+            .unwrap();
         launcher.launch.finish(Ok(LaunchOutcome::Started));
         assert_eq!(
             export(&launcher, directory.path())["last_launch"]["status"],
             "started"
         );
-        launcher.launch.begin(1);
-        launcher.launch.finish(Ok(LaunchOutcome::AlreadyLoaded));
+        launcher.launch.begin(crate::client::Process::new(1, 10));
+        launcher.launch.finish(Ok(LaunchOutcome::AlreadyLoaded {
+            previous_logs: None,
+        }));
         let report = export(&launcher, directory.path());
         assert_eq!(
             report["last_launch"],
             json!({"status":"already_loaded","pid":1})
         );
         assert_eq!(report["logs"][3]["text"], "previous log");
-        launcher.launch.begin(2);
+        assert_eq!(report["logs_from_last_request"], false);
+        launcher.launch.begin(crate::client::Process::new(2, 11));
         launcher
             .launch
             .finish(Err(miette::miette!("profile in use")));
@@ -262,11 +371,16 @@ mod tests {
             export(&launcher, directory.path())["last_launch"]["status"],
             "idle"
         );
-        launcher.launch.begin(2).set(logs).unwrap();
+        launcher
+            .launch
+            .begin(crate::client::Process::new(2, 11))
+            .set(logs)
+            .unwrap();
         assert!(launcher.launch.is_starting());
         let report = export(&launcher, directory.path());
         assert_eq!(report["last_launch"], json!({"status":"starting","pid":2}));
         assert_eq!(report["logs_source"]["run"], "run-new");
+        assert_eq!(report["logs_from_last_request"], true);
         launcher.launch.finish(Err(miette::miette!("failed")));
         assert!(!launcher.launch.is_starting());
         let report = export(&launcher, directory.path());
@@ -282,7 +396,10 @@ mod tests {
 
     fn export(launcher: &Launcher, directory: &Path) -> Value {
         let destination = directory.join(FILE_NAME);
-        launcher.diagnostic_report().save(&destination).unwrap();
+        launcher
+            .diagnostic_report(Destination::File)
+            .save(&destination)
+            .unwrap();
         serde_json::from_slice(&fs::read(destination).unwrap()).unwrap()
     }
 }

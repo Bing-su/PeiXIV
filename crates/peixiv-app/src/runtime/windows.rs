@@ -92,10 +92,10 @@ pub(super) fn start(
     let previous = storage.active().wrap_err(FailureKind::Storage)?;
     if boot_loaded(process.pid).wrap_err("게임에 Dalamud가 로드되어 있는지 확인할 수 없어요.")?
     {
-        if let Some(previous) = previous.filter(|a| a.process == process && !a.released) {
-            register_logs(&storage.logs(&previous));
-        }
-        return Ok(LaunchOutcome::AlreadyLoaded);
+        let previous_logs = previous
+            .filter(|a| a.process == process && !a.released)
+            .map(|session| storage.logs(&session));
+        return Ok(LaunchOutcome::AlreadyLoaded { previous_logs });
     }
     if let Some(previous) = &previous {
         previous.ensure_available(process, client::is_running)?;
