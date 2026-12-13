@@ -12,6 +12,8 @@ use crate::file_result;
 
 #[cfg(windows)]
 mod windows_process;
+#[cfg(all(windows, target_arch = "x86_64"))]
+pub(crate) use windows_process::is_running;
 
 const GAME_EXE: &str = "ffxiv_dx11.exe";
 
@@ -117,26 +119,22 @@ fn client_from_process(process: &sysinfo::Process) -> Option<Client> {
 }
 
 #[cfg(windows)]
-pub(crate) fn running_clients(watched: Option<Process>) -> (Vec<Client>, bool) {
+pub(crate) fn running_clients() -> Vec<Client> {
     let Some(system) = refresh_processes(ProcessesToUpdate::All) else {
-        return (Vec::new(), false);
+        return Vec::new();
     };
-    let game_exited = !system.processes().is_empty()
-        && watched.is_some_and(|process| {
-            windows_process::identity(process.pid).is_ok_and(|current| current != Some(process))
-        });
     let mut clients: Vec<_> = system
         .processes()
         .values()
         .filter_map(client_from_process)
         .collect();
     clients.sort_by_key(|client| client.process.as_ref().map(|process| process.pid));
-    (clients, game_exited)
+    clients
 }
 
 #[cfg(not(windows))]
-pub(crate) fn running_clients(_: Option<Process>) -> (Vec<Client>, bool) {
-    (Vec::new(), false)
+pub(crate) fn running_clients() -> Vec<Client> {
+    Vec::new()
 }
 
 #[cfg(all(windows, target_arch = "x86_64"))]

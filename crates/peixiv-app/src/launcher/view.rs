@@ -7,8 +7,7 @@ use gpui_kit::{
     StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder, px, rgb,
 };
 
-use super::{CAN_LOAD, Launcher, launch::Phase};
-use crate::runtime::SessionStatus;
+use super::{CAN_LOAD, Launcher, launch::LaunchState};
 
 const PANEL: u32 = 0x1c2828;
 const BACKGROUND: u32 = 0x111a1a;
@@ -29,7 +28,7 @@ impl Launcher {
                 Button::new("start")
                     .primary()
                     .label("Dalamud 실행")
-                    .disabled(self.start_target().is_none() || !self.launch.can_start())
+                    .disabled(self.start_target().is_none())
                     .on_click(cx.listener(|this, _, _, cx| this.start(cx))),
             )
             .child(
@@ -44,16 +43,14 @@ impl Launcher {
                         .on_click(cx.listener(|this, _, _, cx| this.set_folder(None, cx))),
                 )
             })
-            .when_some(
-                self.launch.logs().map(std::path::Path::to_owned),
-                |el, logs| {
-                    el.child(
-                        Button::new("logs")
-                            .label("로그 폴더 열기")
-                            .on_click(move |_, _, cx| cx.reveal_path(&logs)),
-                    )
-                },
-            )
+            .when_some(self.launch.logs().map(|(_, logs)| logs), |el, logs| {
+                let logs = logs.to_owned();
+                el.child(
+                    Button::new("logs")
+                        .label("최근 로그 열기")
+                        .on_click(move |_, _, cx| cx.reveal_path(&logs)),
+                )
+            })
             .child(
                 Button::new("export-diagnostics")
                     .label("진단 내보내기")
@@ -130,22 +127,20 @@ impl Launcher {
     }
 
     fn log_details(&self) -> (String, String) {
-        match self.launch.phase() {
-            Phase::Idle if !CAN_LOAD => ("Windows x64에서 실행 가능".into(), String::new()),
-            Phase::Idle => ("실행 기록 없음".into(), String::new()),
-            Phase::Starting { .. } => ("로더 실행 중".into(), String::new()),
-            Phase::Failed { report, .. } => ("실행 실패".into(), format!("{report:#}")),
-            Phase::Session {
-                read_error: Some(error),
-                ..
-            } => ("로그 읽기 실패".into(), error.clone()),
-            Phase::Session { session, .. } => match session.status() {
-                SessionStatus::Initializing => ("초기화 확인 중".into(), String::new()),
-                SessionStatus::Initialized => ("초기 서비스 준비됨".into(), String::new()),
-                SessionStatus::GameExited => ("게임 프로세스 종료".into(), String::new()),
-                SessionStatus::Unloaded => ("서비스 종료 기록".into(), String::new()),
-                SessionStatus::Failed(error) => ("초기화 오류".into(), error.clone()),
-            },
+        match &self.launch.state {
+            LaunchState::Idle if !CAN_LOAD => ("Windows x64에서 실행 가능".into(), String::new()),
+            LaunchState::Idle => ("실행 대기 중".into(), String::new()),
+            LaunchState::Starting { pid, .. } => ("Dalamud 실행 중".into(), format!("PID {pid}")),
+            LaunchState::Started { pid } => ("로더 실행 완료".into(), format!("PID {pid}")),
+            LaunchState::AlreadyLoaded { pid } => (
+                "이미 로드되어 있어요".into(),
+                format!(
+                    "PID {pid} · 이전에 Dalamud 초기화가 실패했다면 게임을 종료하고 다시 실행한 뒤 재시도해 주세요."
+                ),
+            ),
+            LaunchState::Failed { pid, error } => {
+                ("실행 실패".into(), format!("PID {pid} · {error}"))
+            }
         }
     }
 }

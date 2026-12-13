@@ -1,22 +1,22 @@
 use std::{
+    env,
     ffi::OsString,
-    fs::{self, File, TryLockError},
-    io,
+    fs, io,
     os::windows::{
         io::{AsRawHandle, FromRawHandle, OwnedHandle},
         process::CommandExt,
     },
     path::{Component, Path, PathBuf},
-    process::{Command, Output},
+    process::{Child, Command, Output, Stdio},
     ptr, thread,
 };
 
-use directories::BaseDirs;
 use miette::{IntoDiagnostic, Result, WrapErr, bail, miette};
 use windows_registry::LOCAL_MACHINE;
 use windows_sys::Win32::{
     Foundation::{
-        ERROR_BAD_LENGTH, ERROR_NO_MORE_FILES, ERROR_NOT_ALL_ASSIGNED, INVALID_HANDLE_VALUE, LUID,
+        ERROR_ALREADY_EXISTS, ERROR_BAD_LENGTH, ERROR_NO_MORE_FILES, ERROR_NOT_ALL_ASSIGNED,
+        INVALID_HANDLE_VALUE, LUID,
     },
     Security::{
         AdjustTokenPrivileges, ImpersonateSelf, LUID_AND_ATTRIBUTES, LookupPrivilegeValueW,
@@ -28,27 +28,25 @@ use windows_sys::Win32::{
             CreateToolhelp32Snapshot, MODULEENTRY32W, Module32FirstW, Module32NextW,
             TH32CS_SNAPMODULE,
         },
-        Threading::{GetCurrentThread, OpenThreadToken},
+        Threading::{CREATE_NO_WINDOW, CreateMutexW, GetCurrentThread, OpenThreadToken},
     },
 };
 
-use super::{BOOT, Bundle, LOADER, RUNTIME_CONFIG, Session};
+use super::{
+    BOOT, Bundle, LOADER, LaunchOutcome, RUNTIME_CONFIG,
+    storage::{self, Sessions},
+};
 use crate::{
     client::{self, Client},
     file_result,
 };
 
 const PROCESS_CHANGED: &str = "게임이 종료됐거나 프로세스가 바뀌었어요. 다시 감지해 주세요.";
-const SESSION_CONFIG: &str = "dalamudConfig.json";
 const INSTALL_DESKTOP_RUNTIME: &str =
     "Dalamud와 호환되는 .NET Desktop Runtime (x64)을 설치해 주세요.";
 // .NET apphost exit codes for a missing host library or shared framework.
 const CORE_HOST_LIB_MISSING: i32 = 0x80008083_u32 as i32;
 const FRAMEWORK_MISSING: i32 = 0x80008096_u32 as i32;
-
-fn create_dir(path: &Path) -> Result<()> {
-    file_result(path, fs::create_dir_all(path))
-}
 
 fn registered_dotnet_exe() -> Result<PathBuf> {
     let root = LOCAL_MACHINE
@@ -66,50 +64,82 @@ fn registered_dotnet_exe() -> Result<PathBuf> {
     Ok(dotnet)
 }
 
+pub(super) fn sessions() -> Result<Sessions> {
+    let executable = env::current_exe()
+        .into_diagnostic()
+        .wrap_err("PeiXIV 실행 파일의 경로를 찾을 수 없어요.")?;
+    Sessions::new(&executable)
+}
+
 pub(super) fn start(
     bundle: &Bundle,
     client: &Client,
     register_logs: impl FnOnce(&Path),
-) -> Result<Session> {
+) -> Result<LaunchOutcome> {
     let process = client.process.ok_or_else(|| miette!(PROCESS_CHANGED))?;
+    let storage = sessions()?;
+    let _profile_lock = storage.lock()?;
+    let _game_lock = lock_launch(process.pid)?;
+    if !client::still_running(client) {
+        bail!("{PROCESS_CHANGED}");
+    }
+    let previous = storage.active()?;
+    if boot_loaded(process.pid).wrap_err("게임에 Dalamud가 로드되어 있는지 확인할 수 없어요.")?
+    {
+        if let Some(previous) = previous.filter(|a| a.process == process && !a.released) {
+            register_logs(&storage.logs(&previous));
+        }
+        return Ok(LaunchOutcome::AlreadyLoaded);
+    }
+    if let Some(previous) = &previous {
+        previous.ensure_available(process, client::is_running)?;
+    }
     client.verify_audited_build(bundle.build())?;
     let dotnet = registered_dotnet_exe()?;
     let runtime = bundle.root.join("runtime");
     let assets = bundle.root.join("assets");
     let assets = dalamud_asset_path(&assets)?;
-    let data = BaseDirs::new()
-        .ok_or_else(|| miette!("Windows의 로컬 앱 데이터 폴더를 찾을 수 없어요."))?
-        .data_local_dir()
-        .join("PeiXIV");
-    let _lock = lock_launch(&data, process.pid)?;
-    let sessions = data.join("sessions");
-    create_dir(&sessions)?;
-    let directory = file_result(
-        &sessions,
-        tempfile::Builder::new()
-            .prefix("run-")
-            .tempdir_in(&sessions),
-    )?;
-    let session = file_result(directory.path(), directory.path().canonicalize())?;
-    let logs = session.join("logs");
-    create_dir(&logs)?;
-    create_dir(&session.join("plugins"))?;
-    let config = session.join(SESSION_CONFIG);
-    file_result(&config, fs::write(&config, br#"{"LogLevel":"Verbose"}"#))?;
-
-    if !client::still_running(client) {
-        return Err(miette!(PROCESS_CHANGED));
-    }
-    if boot_loaded(process.pid).wrap_err("게임에 Dalamud가 로드되어 있는지 확인할 수 없어요.")?
+    if !client::is_running(process)
+        .into_diagnostic()
+        .wrap_err("게임 프로세스를 확인할 수 없어요.")?
     {
-        return Err(miette!(
-            "이 게임에 {BOOT}이 이미 로드되어 있어요. 이전에 Dalamud 초기화가 실패했다면 게임을 종료하고 다시 실행한 뒤 재시도해 주세요."
-        ));
+        bail!("{PROCESS_CHANGED}");
     }
-    let _session_path = directory.keep();
+    let (mut active, run) = storage
+        .reserve(process)
+        .wrap_err(storage::STORAGE_UNAVAILABLE)?;
+    let logs = storage.logs(&active);
+    let child = spawn_loader(
+        &dotnet,
+        &runtime,
+        &storage.profile(),
+        assets,
+        &logs,
+        process.pid,
+    )
+    .or_else(|error| {
+        storage
+            .cancel_reservation(previous.as_ref())
+            .wrap_err_with(|| format!("{error:#} · 이전 실행 기록을 복원하지 못했어요."))?;
+        Err(error)
+    })?;
+    let _run_dir = run.keep();
     register_logs(&logs);
-    let output = run_loader(&dotnet, &runtime, &session, assets, &logs, process.pid)?;
-    record_output(logs, output)
+    // An unknown exit or a failed loader with Boot still present keeps the reservation.
+    let output = child
+        .wait_with_output()
+        .into_diagnostic()
+        .wrap_err("Dalamud 로더의 종료 결과를 확인할 수 없어요.")?;
+    if let Err(error) = record_output(&logs, output) {
+        if matches!(boot_loaded(process.pid), Ok(false)) {
+            active.released = true;
+            storage
+                .save(&active)
+                .wrap_err_with(|| format!("{error:#} · 프로필 점유 해제에 실패했어요."))?;
+        }
+        return Err(error);
+    }
+    Ok(LaunchOutcome::Started)
 }
 
 fn dalamud_asset_path(path: &Path) -> Result<&Path> {
@@ -126,15 +156,14 @@ fn dalamud_asset_path(path: &Path) -> Result<&Path> {
     Ok(path)
 }
 
-fn run_loader(
+fn spawn_loader(
     dotnet: &Path,
     runtime: &Path,
-    session: &Path,
+    profile: &Path,
     assets: &Path,
     logs: &Path,
     pid: u32,
-) -> Result<Output> {
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+) -> Result<Child> {
     Command::new(dotnet)
         .current_dir(runtime)
         .creation_flags(CREATE_NO_WINDOW)
@@ -143,45 +172,43 @@ fn run_loader(
         .arg(runtime.join(LOADER))
         .arg("inject")
         .arg(pid.to_string())
-        .arg("--no-plugin")
         .arg(option(
             "--dalamud-configuration-path=",
-            &session.join(SESSION_CONFIG),
+            &profile.join(storage::CONFIG),
         ))
         .arg(option(
             "--dalamud-plugin-directory=",
-            &session.join("plugins"),
+            &profile.join(storage::PLUGINS),
         ))
         .arg(option("--dalamud-asset-directory=", assets))
         .arg(option("--logpath=", logs))
-        .output()
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
         .into_diagnostic()
         .wrap_err_with(|| format!("Dalamud 로더를 실행할 수 없어요. {}", dotnet.display()))
 }
 
-fn record_output(logs: PathBuf, result: Output) -> Result<Session> {
+fn record_output(logs: &Path, result: Output) -> Result<()> {
     let command_log = logs.join("loader-output.log");
     let mut diagnostics = result.stdout;
     diagnostics.extend_from_slice(&result.stderr);
-    let failure = if result.status.success() {
-        String::from_utf8_lossy(&diagnostics)
+    let failure = match result.status.code() {
+        Some(CORE_HOST_LIB_MISSING | FRAMEWORK_MISSING) => Some(INSTALL_DESKTOP_RUNTIME.to_owned()),
+        Some(0) => String::from_utf8_lossy(&diagnostics)
             .lines()
             .find(|line| line.contains("Dalamud.Boot::Initialize returned"))
-            .map(str::to_owned)
-    } else {
-        Some(match result.status.code() {
-            Some(CORE_HOST_LIB_MISSING | FRAMEWORK_MISSING) => INSTALL_DESKTOP_RUNTIME.to_owned(),
-            _ => result.status.to_string(),
-        })
+            .map(str::to_owned),
+        _ => Some(result.status.to_string()),
     };
-    file_result(&command_log, fs::write(&command_log, diagnostics))?;
-    match failure {
-        Some(status) => Err(miette!(
-            "Dalamud 로더가 종료됐어요. {status} · 로그 {}",
-            logs.display()
-        )),
-        None => Ok(Session::new(logs)),
+    if let Err(error) = file_result(&command_log, fs::write(&command_log, diagnostics)) {
+        tracing::warn!(%error, "could not save loader output");
     }
+    if let Some(reason) = failure {
+        bail!("Dalamud 로더가 종료됐어요. {reason}");
+    }
+    Ok(())
 }
 
 fn option(prefix: &str, path: &Path) -> OsString {
@@ -190,25 +217,26 @@ fn option(prefix: &str, path: &Path) -> OsString {
     arg
 }
 
-fn lock_launch(data: &Path, pid: u32) -> Result<File> {
-    let locks = data.join("locks");
-    create_dir(&locks)?;
-    let path = locks.join(format!("{pid}.lock"));
-    let file = file_result(
-        &path,
-        File::options()
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .open(&path),
-    )?;
-    match file.try_lock() {
-        Ok(()) => Ok(file),
-        Err(TryLockError::WouldBlock) => {
-            Err(miette!("다른 PeiXIV 창에서 이 게임에 연결하고 있어요."))
-        }
-        Err(TryLockError::Error(error)) => file_result(&path, Err(error)),
+fn lock_launch(pid: u32) -> Result<OwnedHandle> {
+    // The game's PID identifies the launch across portable copies in this Windows session.
+    let name: Vec<u16> = format!("Local\\PeiXIV-Launch-{pid}")
+        .encode_utf16()
+        .chain([0])
+        .collect();
+    // SAFETY: The name is NUL-terminated, and null attributes select the default ACL.
+    let handle = unsafe { CreateMutexW(ptr::null(), 0, name.as_ptr()) };
+    let error = io::Error::last_os_error();
+    if handle.is_null() {
+        return Err(error)
+            .into_diagnostic()
+            .wrap_err("Dalamud 실행 잠금을 만들 수 없어요.");
     }
+    // SAFETY: A non-null handle returned by CreateMutexW must be closed by this caller.
+    let handle = unsafe { OwnedHandle::from_raw_handle(handle) };
+    if error.raw_os_error() == Some(ERROR_ALREADY_EXISTS as i32) {
+        bail!("다른 PeiXIV 창에서 이 게임에 연결하고 있어요.");
+    }
+    Ok(handle)
 }
 
 fn module_snapshot(pid: u32) -> io::Result<OwnedHandle> {
@@ -339,24 +367,74 @@ fn scan_boot_modules(snapshot: &OwnedHandle) -> io::Result<bool> {
 
 #[cfg(test)]
 mod tests {
-    use super::dalamud_asset_path;
-    use miette::Result;
-    use std::path::Path;
+    use super::{dalamud_asset_path, lock_launch, record_output, spawn_loader};
+    use std::{
+        os::windows::process::ExitStatusExt,
+        path::Path,
+        process::{ExitStatus, Output},
+    };
 
     #[test]
-    fn dalamud_assets_use_normal_windows_paths() -> Result<()> {
+    fn dalamud_assets_use_normal_windows_paths() {
         let normal = Path::new(r"C:\PeiXIV 폴더\assets");
         let verbatim = Path::new(r"\\?\C:\PeiXIV 폴더\assets");
         let unc = Path::new(r"\\server\share\PeiXIV\assets");
-        assert_eq!(dalamud_asset_path(normal)?, normal);
-        assert_eq!(dalamud_asset_path(verbatim)?, normal);
-        assert_eq!(dalamud_asset_path(unc)?, unc);
-        Ok(())
+        assert_eq!(dalamud_asset_path(normal).unwrap(), normal);
+        assert_eq!(dalamud_asset_path(verbatim).unwrap(), normal);
+        assert_eq!(dalamud_asset_path(unc).unwrap(), unc);
     }
 
     #[test]
     fn dalamud_assets_reject_paths_requiring_a_verbatim_prefix() {
         let path = Path::new(r"\\?\C:\PeiXIV.\assets");
-        assert!(dalamud_asset_path(path).is_err());
+        dalamud_asset_path(path).expect_err("reject an unsupported asset path");
+    }
+
+    #[test]
+    fn launch_lock_is_shared_and_released_when_closed() {
+        let pid = std::process::id();
+        let lock = lock_launch(pid).expect("open launch lock");
+        lock_launch(pid).expect_err("prevent duplicate launch");
+        drop(lock);
+        let _lock = lock_launch(pid).expect("release the launch lock");
+    }
+
+    #[test]
+    fn writing_output_does_not_change_the_loader_result() {
+        let directory = tempfile::tempdir().expect("prepare session directory");
+        std::fs::create_dir(directory.path().join("loader-output.log"))
+            .expect("prevent log creation");
+        let result = record_output(
+            directory.path(),
+            Output {
+                status: ExitStatus::from_raw(0),
+                stdout: b"Done\n".to_vec(),
+                stderr: Vec::new(),
+            },
+        );
+        result.unwrap();
+
+        let result = record_output(
+            directory.path(),
+            Output {
+                status: ExitStatus::from_raw(0),
+                stdout: Vec::new(),
+                stderr: b"Dalamud.Boot::Initialize returned 1\n".to_vec(),
+            },
+        );
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("Dalamud.Boot::Initialize returned 1")
+        );
+    }
+
+    #[test]
+    fn a_spawn_failure_is_reported() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path();
+        let result = spawn_loader(&path.join("missing-dotnet.exe"), path, path, path, path, 1);
+        result.unwrap_err();
     }
 }

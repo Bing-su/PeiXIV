@@ -1,4 +1,5 @@
-mod session;
+#[cfg(any(test, all(windows, target_arch = "x86_64")))]
+mod storage;
 
 use std::{
     env, fs,
@@ -10,7 +11,15 @@ use miette::{IntoDiagnostic, Result, WrapErr, bail, miette};
 use serde::Deserialize;
 
 use crate::{client::Client, file_result};
-pub(crate) use session::{Session, SessionStatus};
+
+#[cfg_attr(
+    not(any(test, all(windows, target_arch = "x86_64"))),
+    expect(dead_code, reason = "only the Windows launcher connects to games")
+)]
+pub(crate) enum LaunchOutcome {
+    Started,
+    AlreadyLoaded,
+}
 
 const MANAGED_DLL: &str = "FFXIVClientStructs.dll";
 const LOADER: &str = "Dalamud.Injector.dll";
@@ -83,7 +92,11 @@ impl Bundle {
     pub fn build(&self) -> &str {
         &self.patch.korean_game_build
     }
-    pub fn start(&self, client: &Client, register_logs: impl FnOnce(&Path)) -> Result<Session> {
+    pub fn start(
+        &self,
+        client: &Client,
+        register_logs: impl FnOnce(&Path),
+    ) -> Result<LaunchOutcome> {
         #[cfg(all(windows, target_arch = "x86_64"))]
         {
             windows::start(self, client, register_logs)
@@ -95,6 +108,17 @@ impl Bundle {
                 "Windows x64의 실행 중인 게임에서 Dalamud를 불러올 수 있어요."
             ))
         }
+    }
+}
+
+pub(crate) fn recent_logs() -> Result<Option<(u32, PathBuf)>> {
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    {
+        windows::sessions()?.recent_logs()
+    }
+    #[cfg(not(all(windows, target_arch = "x86_64")))]
+    {
+        Ok(None)
     }
 }
 

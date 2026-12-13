@@ -12,8 +12,8 @@ use miette::{IntoDiagnostic, Result};
 use serde::Serialize;
 use serde_json::{Value, json};
 
-use super::{CAN_LOAD, Launcher, launch::Phase};
-use crate::{file_result, runtime::SessionStatus};
+use super::{CAN_LOAD, Launcher};
+use crate::file_result;
 
 const FILE_NAME: &str = "peixiv-diagnostics.json";
 const LOG_TAIL_BYTES: u64 = 64 * 1024;
@@ -126,6 +126,7 @@ impl Launcher {
                 "target_build_matches": self.target().map(|client| client.build == bundle.build()),
             }),
         };
+        let log_source = self.launch.logs();
         Report {
             app_version: env!("CARGO_PKG_VERSION"),
             captured_at_unix_seconds: SystemTime::now()
@@ -137,45 +138,16 @@ impl Launcher {
             launch_supported: CAN_LOAD,
             game,
             dalamud,
-            last_launch: launch_status(self.launch.phase()),
-            logs_dir: self.launch.logs().map(Path::to_owned),
+            last_launch: json!(&self.launch.state),
+            logs_source: log_source.map(|(pid, path)| json!({ "pid": pid, "run": run_name(path) })),
+            logs_dir: log_source.map(|(_, path)| path.to_owned()),
             logs: Vec::new(),
         }
     }
 }
 
-fn launch_status(phase: &Phase) -> Value {
-    match phase {
-        Phase::Idle => json!({ "status": "idle" }),
-        Phase::Starting { process, .. } => json!({ "status": "starting", "pid": process.pid }),
-        Phase::Failed {
-            process, report, ..
-        } => json!({
-            "status": "loader_failed",
-            "pid": process.pid,
-            "error": format!("{report:#}"),
-        }),
-        Phase::Session {
-            process,
-            session,
-            read_error,
-        } => {
-            let (status, error) = match session.status() {
-                SessionStatus::Initializing => ("initializing", None),
-                SessionStatus::Initialized => ("initialized", None),
-                SessionStatus::GameExited => ("game_exited", None),
-                SessionStatus::Unloaded => ("unloaded", None),
-                SessionStatus::Failed(error) => ("initialization_failed", Some(error)),
-            };
-            json!({
-                "status": status,
-                "pid": process.pid,
-                "initialization_observed": session.initialization_observed(),
-                "error": error,
-                "log_read_error": read_error,
-            })
-        }
-    }
+fn run_name(logs: &Path) -> Option<&str> {
+    logs.parent()?.file_name()?.to_str()
 }
 
 #[derive(Serialize)]
@@ -188,6 +160,7 @@ struct Report {
     game: Value,
     dalamud: Value,
     last_launch: Value,
+    logs_source: Option<Value>,
     #[serde(skip)]
     logs_dir: Option<PathBuf>,
     logs: Vec<Value>,
@@ -239,101 +212,77 @@ mod tests {
     use std::fs;
 
     use super::*;
-    use crate::{client::Process, runtime::Session};
+    use crate::runtime::LaunchOutcome;
 
     #[test]
-    fn exports_loader_logs_while_starting_and_after_an_error() {
-        let directory = tempfile::tempdir().expect("create export fixture");
-        let logs = directory.path().join("logs");
-        fs::create_dir(&logs).expect("create log directory");
+    fn already_loaded_and_early_failures_preserve_previous_logs() {
+        let directory = tempfile::tempdir().unwrap();
+        let logs = directory.path().join("run-first/logs");
+        fs::create_dir_all(&logs).unwrap();
+        fs::write(logs.join("dalamud.log"), "previous log").unwrap();
         let mut launcher = Launcher::default();
-        let launch_logs = launcher
-            .launch
-            .begin(Process::new(1, 10))
-            .expect("begin launch");
-        launch_logs
-            .set(logs.clone())
-            .expect("publish log directory");
-        fs::write(logs.join("dalamud.injector.log"), "loader started\n")
-            .expect("write injector log");
-
-        let destination = directory.path().join(FILE_NAME);
-        let starting = export(&launcher, &destination);
+        launcher.launch.begin(1).set(logs).unwrap();
+        launcher.launch.finish(Ok(LaunchOutcome::Started));
         assert_eq!(
-            starting.pointer("/last_launch/status"),
-            Some(&json!("starting"))
+            export(&launcher, directory.path())["last_launch"]["status"],
+            "started"
         );
+        launcher.launch.begin(1);
+        launcher.launch.finish(Ok(LaunchOutcome::AlreadyLoaded));
+        let report = export(&launcher, directory.path());
         assert_eq!(
-            starting.pointer("/logs/1/text"),
-            Some(&json!("loader started\n"))
+            report["last_launch"],
+            json!({"status":"already_loaded","pid":1})
         );
-
+        assert_eq!(report["logs"][3]["text"], "previous log");
+        launcher.launch.begin(2);
         launcher
             .launch
-            .finish(Err(miette::miette!("could not write loader output")));
-        let failed = export(&launcher, &destination);
+            .finish(Err(miette::miette!("profile in use")));
+        let report = export(&launcher, directory.path());
         assert_eq!(
-            failed.pointer("/last_launch/status"),
-            Some(&json!("loader_failed"))
+            report["last_launch"],
+            json!({"status":"failed","pid":2,"error":"profile in use"})
         );
-        assert_eq!(failed.get("logs"), starting.get("logs"));
+        assert_eq!(report["logs_source"], json!({"pid":1,"run":"run-first"}));
     }
 
     #[test]
-    fn exports_initialization_after_exit_with_bounded_latest_logs() {
-        let directory = tempfile::tempdir().expect("create export fixture");
-        let latest = directory.path().join("latest");
-        fs::create_dir(&latest).expect("create log directory");
-        let old = directory.path().join("old");
-        fs::create_dir(&old).expect("create older log directory");
-        fs::write(old.join("dalamud.log"), "older launch").expect("write old log");
-        fs::write(latest.join("unrelated.log"), "not a session log").expect("write unrelated file");
-        let ready_line = "BLOCKINGSERVICES & TASKS INITIALIZED";
-        let mut log = format!("{ready_line}\n").into_bytes();
-        log.resize(log.len() + LOG_TAIL_BYTES as usize, b'x');
-        log.extend_from_slice(b"\nlatest launch\n");
-        fs::write(latest.join("dalamud.log"), log).expect("write last managed log");
-
+    fn current_logs_are_available_during_startup_and_after_failure() {
+        let directory = tempfile::tempdir().unwrap();
+        let logs = directory.path().join("run-new/logs");
+        fs::create_dir_all(&logs).unwrap();
+        fs::write(
+            logs.join("dalamud.log"),
+            "x".repeat(LOG_TAIL_BYTES as usize) + "end",
+        )
+        .unwrap();
         let mut launcher = Launcher::default();
-        assert!(launcher.launch.begin(Process::new(1, 10)).is_some());
-        launcher.launch.finish(Ok(Session::new(old)));
-        assert!(launcher.launch.begin(Process::new(2, 20)).is_some());
-        let mut session = Session::new(latest);
-        session.poll(true).expect("read log after game exit");
-        launcher.launch.finish(Ok(session));
-        let destination = directory.path().join(FILE_NAME);
-
-        let report = export(&launcher, &destination);
-        assert_eq!(report.pointer("/last_launch/pid"), Some(&json!(2)));
         assert_eq!(
-            report.pointer("/last_launch/status"),
-            Some(&json!("game_exited"))
+            export(&launcher, directory.path())["last_launch"]["status"],
+            "idle"
         );
+        launcher.launch.begin(2).set(logs).unwrap();
+        assert!(launcher.launch.is_starting());
+        let report = export(&launcher, directory.path());
+        assert_eq!(report["last_launch"], json!({"status":"starting","pid":2}));
+        assert_eq!(report["logs_source"]["run"], "run-new");
+        launcher.launch.finish(Err(miette::miette!("failed")));
+        assert!(!launcher.launch.is_starting());
+        let report = export(&launcher, directory.path());
+        assert_eq!(report["logs"][0]["status"], "missing");
+        let tail = &report["logs"][3];
+        assert_eq!(tail["truncated"], true);
         assert_eq!(
-            report.pointer("/last_launch/initialization_observed"),
-            Some(&json!(true))
+            tail["text"].as_str().unwrap().len(),
+            LOG_TAIL_BYTES as usize
         );
-        assert_eq!(report.pointer("/logs/0/status"), Some(&json!("missing")));
-        let managed = report.pointer("/logs/3").expect("managed log excerpt");
-        assert_eq!(managed.get("truncated"), Some(&json!(true)));
-        let tail = managed
-            .get("text")
-            .and_then(Value::as_str)
-            .expect("read excerpt");
-        assert_eq!(tail.len(), LOG_TAIL_BYTES as usize);
-        assert!(tail.ends_with("latest launch\n"));
-        assert!(!tail.contains(ready_line));
-        let json = report.to_string();
-        assert!(!json.contains("older launch"));
-        assert!(!json.contains("not a session log"));
+        assert!(tail["text"].as_str().unwrap().ends_with("end"));
     }
 
-    fn export(launcher: &Launcher, destination: &Path) -> Value {
-        launcher
-            .diagnostic_report()
-            .save(destination)
-            .expect("save export");
-        serde_json::from_slice(&fs::read(destination).expect("read saved JSON"))
-            .expect("parse saved JSON")
+    fn export(launcher: &Launcher, directory: &Path) -> Value {
+        let destination = directory.join(FILE_NAME);
+        launcher.diagnostic_report().save(&destination).unwrap();
+        serde_json::from_slice(&fs::read(destination).unwrap()).unwrap()
     }
 }

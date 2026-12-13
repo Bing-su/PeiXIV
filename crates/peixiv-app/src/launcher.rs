@@ -12,7 +12,7 @@ use launch::Launch;
 
 use crate::{
     client::{self, Client, Process},
-    runtime::Bundle,
+    runtime::{self, Bundle},
 };
 
 const CAN_LOAD: bool = cfg!(all(windows, target_arch = "x86_64"));
@@ -31,9 +31,16 @@ pub(crate) struct Launcher {
 impl Launcher {
     pub(crate) fn new(cx: &mut Context<Self>) -> Self {
         cx.spawn(async move |this, cx| {
-            let bundle = cx.background_spawn(async { Bundle::discover() }).await;
+            let (bundle, logs) = cx
+                .background_spawn(async { (Bundle::discover(), runtime::recent_logs()) })
+                .await;
+            let recent = logs.unwrap_or_else(|error| {
+                tracing::warn!(%error, "could not locate recent logs");
+                None
+            });
             this.update(cx, |view, cx| {
                 view.bundle = Some(bundle);
+                view.launch.recent = recent;
                 cx.notify();
             })
         })
@@ -104,7 +111,8 @@ impl Launcher {
         let client = self.target()?;
         let process = client.process?;
         let bundle = self.bundle.as_ref()?.as_ref().ok()?;
-        (bundle.build() == client.build).then_some((client, bundle, process))
+        (bundle.build() == client.build && !self.launch.is_starting())
+            .then_some((client, bundle, process))
     }
 
     fn start(&mut self, cx: &mut Context<Self>) {
@@ -112,9 +120,7 @@ impl Launcher {
             return;
         };
         let (client, bundle) = (client.clone(), bundle.clone());
-        let Some(launch_logs) = self.launch.begin(process) else {
-            return;
-        };
+        let launch_logs = self.launch.begin(process.pid);
         let register_logs = move |logs: &Path| {
             launch_logs.get_or_init(|| logs.to_owned());
         };
@@ -136,31 +142,17 @@ impl Launcher {
 }
 
 async fn poll(this: WeakEntity<Launcher>, cx: &mut AsyncApp) {
-    while let Ok((selection, session)) = this.update(cx, |view, _| {
-        (view.selected_dir.clone(), view.launch.session_to_poll())
-    }) {
-        let (selection, clients, status) = cx
+    while let Ok(selection) = this.update(cx, |view, _| view.selected_dir.clone()) {
+        let (selection, clients) = cx
             .background_spawn(async move {
-                let watched = session.as_ref().map(|(process, _)| *process);
-                let (running, game_exited) = client::running_clients(watched);
-                let clients = client::discover(selection.as_deref(), running);
-                let status = session.map(|(_, mut session)| {
-                    let error = session
-                        .poll(game_exited)
-                        .err()
-                        .map(|error| error.to_string());
-                    (session, error)
-                });
-                (selection, clients, status)
+                let clients = client::discover(selection.as_deref(), client::running_clients());
+                (selection, clients)
             })
             .await;
         if this
             .update(cx, |view, cx| {
                 if view.selected_dir == selection {
                     view.discovery = Some(clients);
-                }
-                if let Some((session, error)) = status {
-                    view.launch.update_session(session, error);
                 }
                 cx.notify();
             })
