@@ -5230,6 +5230,7 @@ dependencies = [
  "miette",
  "peixiv-client",
  "peixiv-patch",
+ "semver",
  "serde",
  "serde_json",
  "sha2 0.11.3",

@@ -43,26 +43,30 @@ use crate::{
 };
 
 const PROCESS_CHANGED: &str = "게임이 종료됐거나 프로세스가 바뀌었어요. 다시 감지해 주세요.";
-const INSTALL_DESKTOP_RUNTIME: &str =
-    "Dalamud와 호환되는 .NET Desktop Runtime (x64)을 설치해 주세요.";
+const INSTALL_DESKTOP_RUNTIME: &str = "배포판에 맞는 .NET Desktop Runtime (x64)을 설치해 주세요.";
 // .NET apphost exit codes for a missing host library or shared framework.
 const CORE_HOST_LIB_MISSING: i32 = 0x80008083_u32 as i32;
 const FRAMEWORK_MISSING: i32 = 0x80008096_u32 as i32;
 
-fn registered_dotnet_exe() -> Result<PathBuf> {
-    let root = LOCAL_MACHINE
+pub(super) fn registered_dotnet_exe() -> Result<Option<PathBuf>> {
+    // HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND) for an absent key or value.
+    const NOT_FOUND: i32 = 0x80070002_u32 as i32;
+    let root = match LOCAL_MACHINE
         .options()
         .read()
         .wow64_32()
         .open(r"SOFTWARE\dotnet\Setup\InstalledVersions\x64")
         .and_then(|key| key.get_string("InstallLocation"))
-        .into_diagnostic()
-        .wrap_err(INSTALL_DESKTOP_RUNTIME)?;
-    let dotnet = Path::new(&root).join("dotnet.exe");
-    if !dotnet.is_absolute() || !dotnet.is_file() {
-        bail!("{INSTALL_DESKTOP_RUNTIME} 등록된 .NET 경로가 올바르지 않아요. {root}");
-    }
-    Ok(dotnet)
+    {
+        Ok(root) => root,
+        Err(error) if error.code().0 == NOT_FOUND => return Ok(None),
+        Err(error) => {
+            return Err(error)
+                .into_diagnostic()
+                .wrap_err("등록된 .NET 위치를 읽지 못했어요.");
+        }
+    };
+    super::dotnet::host_in(Path::new(&root))
 }
 
 pub(super) fn sessions() -> Result<Sessions> {
@@ -96,8 +100,12 @@ pub(super) fn start(
     if let Some(previous) = &previous {
         previous.ensure_available(process, client::is_running)?;
     }
-    client.verify_audited_build(bundle.build())?;
-    let dotnet = registered_dotnet_exe()?;
+    client
+        .verify_audited_build(bundle.build())
+        .wrap_err(FailureKind::GameVerification)?;
+    let dotnet = registered_dotnet_exe()
+        .wrap_err(FailureKind::RuntimeCheck)?
+        .ok_or_else(|| miette!(INSTALL_DESKTOP_RUNTIME).wrap_err(FailureKind::RuntimeMissing))?;
     let runtime = bundle.root.join("runtime");
     let assets = bundle.root.join("assets");
     let assets = dalamud_asset_path(&assets)?;

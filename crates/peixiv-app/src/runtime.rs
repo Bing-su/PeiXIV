@@ -1,3 +1,4 @@
+pub(crate) mod dotnet;
 pub(crate) mod error;
 #[cfg(any(test, all(windows, target_arch = "x86_64")))]
 mod storage;
@@ -40,12 +41,31 @@ struct PatchManifest {
 
 #[derive(Clone)]
 pub struct Bundle {
+    pub(crate) requirements: dotnet::Requirements,
     #[cfg(all(windows, target_arch = "x86_64"))]
     root: PathBuf,
     patch: PatchManifest,
 }
 
 impl Bundle {
+    #[cfg(test)]
+    pub(crate) fn fixture() -> Self {
+        Self {
+            #[cfg(all(windows, target_arch = "x86_64"))]
+            root: PathBuf::new(),
+            patch: PatchManifest {
+                dalamud_version: "test".into(),
+                korean_game_build: "current".into(),
+            },
+            requirements: dotnet::Requirements::read(
+                br#"{"runtimeOptions":{"rollForward":"LatestMinor","frameworks":[
+                {"name":"Microsoft.NETCore.App","version":"10.0.0"},
+                {"name":"Microsoft.WindowsDesktop.App","version":"10.0.0"}]}}"#,
+            )
+            .unwrap(),
+        }
+    }
+
     pub fn discover() -> Result<Self> {
         let root = resource_root().ok_or_else(|| {
             miette!("Dalamud 배포 파일을 찾을 수 없어요. 배포 번들을 사용해 주세요.")
@@ -63,6 +83,7 @@ impl Bundle {
             bail!("Dalamud 배포 파일을 찾을 수 없어요. {}", root.display());
         }
         let manifest_path = runtime.join("patch.json");
+        let requirements = dotnet::Requirements::read(&read(&runtime.join(RUNTIME_CONFIG))?)?;
         let patch: PatchManifest = serde_json::from_slice(&read(&manifest_path)?)
             .into_diagnostic()
             .wrap_err_with(|| {
@@ -86,6 +107,7 @@ impl Bundle {
         }
         tracing::debug!(version = %patch.dalamud_version, path = %root.display(), "Validated Dalamud bundle");
         Ok(Self {
+            requirements,
             #[cfg(all(windows, target_arch = "x86_64"))]
             root,
             patch,
