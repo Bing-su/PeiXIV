@@ -1,5 +1,6 @@
 mod diagnostics;
 mod launch;
+mod settings;
 mod view;
 
 use std::{
