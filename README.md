@@ -85,17 +85,40 @@ the profile reservation and the location of the most recent logs.
 PeiXIV reports the outcome of each launch request. A completed loader does
 not guarantee that Dalamud finished initializing. If Boot is already loaded,
 PeiXIV leaves the existing logs intact and skips the loader. If initialization
-failed, restart the game before trying again. Reopening PeiXIV starts in the
+failed, restart the game before trying again. Within the current window,
+switching games preserves the restart warning for each affected process.
+Reopening PeiXIV starts in the
 idle state and keeps the latest logs available.
 
-Select a game folder to check the installation path and build while the game is closed.
-Use **진단 내보내기** to save a JSON file with current game detection,
+The launcher checks installed .NET runtimes against the bundled requirements.
+For version policies it cannot evaluate, it leaves the decision to the .NET
+host at launch and shows that the check is pending in diagnostics.
+
+Open **설정** to select a game folder, check its build while the game is
+closed, or return to automatic detection. A selection limits detection to that
+installation. The selection and optional minimize-on-loader-completion setting
+are saved next to the executable in `peixiv-settings.json`. Each window locks
+`peixiv-settings.lock` and updates only the setting being changed. Settings also links
+to the Dalamud profile and plugins folders once they exist.
+If the file cannot be read, choose a folder or explicitly enable automatic
+detection before launching. During recovery PeiXIV backs up the existing file to a unique
+`peixiv-settings-*.bak` before replacing it. Each window runs one background
+save at a time. Closing the window waits for pending writes. If a save fails,
+your choice remains in effect for the current window. Closing shows the warning
+in Settings, even on repeated close requests. Choose **다시 저장** to retry the
+unsaved settings in one write or **저장하지 않고 종료** to discard them and exit.
+
+Open **진단** to copy a summary with a failure label and no raw loader output,
+or use **진단 내보내기**
+to save a JSON file with current game detection, .NET runtime versions,
 Dalamud version, the last launch request in this window, and log excerpts.
-The log source includes its own PID and run ID because a rejected request
-can leave logs from a previous launch in place.
+The log source includes its own PID and run ID. The `logs_from_last_request`
+flag distinguishes new logs from an earlier session even when both requests
+target the same process. The report also records the failure category and
+separate settings read and write errors.
 You can attach the file to a support chat.
 
-Build the diagnostic window with `cargo run --locked -p peixiv-app`. Desktop
+Run the desktop app with `cargo run --locked -p peixiv-app`. Desktop
 build prerequisites are listed in the [GPUI Kit installation guide](https://gpui-kit.com/docs/installation/).
 
 On Windows x64, use Git, CMake 4.2 or later, and the Visual Studio 2026 C++
@@ -112,7 +135,12 @@ boot DLL from the pinned Dalamud tag, and places the verified Korean patch in
 `runtime/`. The Korean game build comes from the patch manifest.
 
 Running Dalamud requires the [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-to be installed on Windows. PeiXIV runs the injector with the registered x64 .NET
+to be installed on Windows. At startup PeiXIV compares the registered x64 host's
+runtime inventory against the requirements in `Dalamud.runtimeconfig.json`.
+Diagnostics retains incompatible versions and distinguishes inspection errors
+from missing runtimes.
+If prompted, install the Windows x64 Desktop Runtime from Microsoft and select
+**설치 후 다시 확인** without closing PeiXIV. PeiXIV runs the injector with the registered x64 .NET
 installation. The .NET host checks the required frameworks before running the
 injector's managed code. Dalamud uses standard .NET host discovery inside the
 game process.
