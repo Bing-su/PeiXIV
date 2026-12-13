@@ -1,3 +1,4 @@
+pub(crate) mod error;
 #[cfg(any(test, all(windows, target_arch = "x86_64")))]
 mod storage;
 
@@ -25,6 +26,11 @@ const MANAGED_DLL: &str = "FFXIVClientStructs.dll";
 const LOADER: &str = "Dalamud.Injector.dll";
 const BOOT: &str = "Dalamud.Boot.dll";
 const RUNTIME_CONFIG: &str = "Dalamud.runtimeconfig.json";
+pub(crate) const PLUGINS: &str = "plugins";
+
+pub(crate) fn profile_path(dir: &Path) -> PathBuf {
+    dir.join("dalamud")
+}
 
 #[derive(Clone, Deserialize)]
 struct PatchManifest {

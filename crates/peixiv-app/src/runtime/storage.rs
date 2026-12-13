@@ -7,10 +7,10 @@ use std::{
 use miette::{IntoDiagnostic, Result, WrapErr, bail, miette};
 use serde::{Deserialize, Serialize};
 
+use super::{PLUGINS, error::FailureKind};
 use crate::{client::Process, file_result};
 
 pub(super) const CONFIG: &str = "dalamudConfig.json";
-pub(super) const PLUGINS: &str = "plugins";
 pub(super) const STORAGE_UNAVAILABLE: &str =
     "PeiXIV의 설정 및 로그 폴더를 준비할 수 없어요. 쓰기 가능한 폴더에 압축을 풀어 주세요.";
 
@@ -33,17 +33,17 @@ impl ActiveSession {
         }
         // The original launcher may have exited while its loader was still starting.
         if self.process == target {
-            bail!(
+            return Err(miette!(
                 "이전 로더 실행이 끝났는지 확인할 수 없어요. 잠시 후 다시 시도하거나 게임을 다시 실행해 주세요."
-            );
+            ).wrap_err(FailureKind::ProfileInUse));
         }
         if is_running(self.process)
             .into_diagnostic()
             .wrap_err("이전에 연결한 게임의 실행 상태를 확인할 수 없어요.")?
         {
-            bail!(
+            return Err(miette!(
                 "다른 게임이 이 폴더의 Dalamud 설정을 사용하고 있어요. 해당 게임을 종료한 뒤 다시 실행해 주세요."
-            );
+            ).wrap_err(FailureKind::ProfileInUse));
         }
         Ok(())
     }
@@ -84,7 +84,9 @@ impl Sessions {
 
     pub(super) fn lock(&self) -> Result<ProfileLock> {
         let sessions = self.directory();
-        file_result(&sessions, fs::create_dir_all(&sessions)).wrap_err(STORAGE_UNAVAILABLE)?;
+        file_result(&sessions, fs::create_dir_all(&sessions))
+            .wrap_err(STORAGE_UNAVAILABLE)
+            .wrap_err(FailureKind::Storage)?;
         // Keep the same file for every lock, even when active.json is replaced.
         let path = sessions.join("launch.lock");
         let lock = file_result(
@@ -95,13 +97,17 @@ impl Sessions {
                 .truncate(false)
                 .open(&path),
         )
-        .wrap_err(STORAGE_UNAVAILABLE)?;
+        .wrap_err(STORAGE_UNAVAILABLE)
+        .wrap_err(FailureKind::Storage)?;
         match lock.try_lock() {
             Ok(()) => Ok(ProfileLock(lock)),
-            Err(TryLockError::WouldBlock) => {
-                bail!("다른 PeiXIV 창에서 이 폴더의 게임 연결을 준비하고 있어요.");
+            Err(TryLockError::WouldBlock) => Err(miette!(
+                "다른 PeiXIV 창에서 이 폴더의 게임 연결을 준비하고 있어요."
+            )
+            .wrap_err(FailureKind::ProfileInUse)),
+            Err(TryLockError::Error(error)) => {
+                file_result(&path, Err(error)).wrap_err(FailureKind::Storage)
             }
-            Err(TryLockError::Error(error)) => file_result(&path, Err(error)),
         }
     }
 
@@ -155,7 +161,7 @@ impl Sessions {
     }
 
     pub(super) fn profile(&self) -> PathBuf {
-        self.root.join("dalamud")
+        super::profile_path(&self.root)
     }
 
     // The caller holds launch.lock until the loader finishes. Publish the reservation

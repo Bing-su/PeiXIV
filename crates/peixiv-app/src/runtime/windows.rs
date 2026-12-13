@@ -34,6 +34,7 @@ use windows_sys::Win32::{
 
 use super::{
     BOOT, Bundle, LOADER, LaunchOutcome, RUNTIME_CONFIG,
+    error::FailureKind,
     storage::{self, Sessions},
 };
 use crate::{
@@ -76,14 +77,15 @@ pub(super) fn start(
     client: &Client,
     register_logs: impl FnOnce(&Path),
 ) -> Result<LaunchOutcome> {
-    let process = client.process.ok_or_else(|| miette!(PROCESS_CHANGED))?;
-    let storage = sessions()?;
+    let changed = || miette!(PROCESS_CHANGED).wrap_err(FailureKind::ProcessChanged);
+    let process = client.process.ok_or_else(changed)?;
+    let storage = sessions().wrap_err(FailureKind::Storage)?;
     let _profile_lock = storage.lock()?;
     let _game_lock = lock_launch(process.pid)?;
     if !client::still_running(client) {
-        bail!("{PROCESS_CHANGED}");
+        return Err(changed());
     }
-    let previous = storage.active()?;
+    let previous = storage.active().wrap_err(FailureKind::Storage)?;
     if boot_loaded(process.pid).wrap_err("게임에 Dalamud가 로드되어 있는지 확인할 수 없어요.")?
     {
         if let Some(previous) = previous.filter(|a| a.process == process && !a.released) {
@@ -103,11 +105,12 @@ pub(super) fn start(
         .into_diagnostic()
         .wrap_err("게임 프로세스를 확인할 수 없어요.")?
     {
-        bail!("{PROCESS_CHANGED}");
+        return Err(changed());
     }
     let (mut active, run) = storage
         .reserve(process)
-        .wrap_err(storage::STORAGE_UNAVAILABLE)?;
+        .wrap_err(storage::STORAGE_UNAVAILABLE)
+        .wrap_err(FailureKind::Storage)?;
     let logs = storage.logs(&active);
     let child = spawn_loader(
         &dotnet,
@@ -120,8 +123,9 @@ pub(super) fn start(
     .or_else(|error| {
         storage
             .cancel_reservation(previous.as_ref())
-            .wrap_err_with(|| format!("{error:#} · 이전 실행 기록을 복원하지 못했어요."))?;
-        Err(error)
+            .wrap_err_with(|| format!("{error:#} · 이전 실행 기록을 복원하지 못했어요."))
+            .wrap_err(FailureKind::Storage)?;
+        Err(error.wrap_err(FailureKind::Loader))
     })?;
     let _run_dir = run.keep();
     register_logs(&logs);
@@ -129,13 +133,14 @@ pub(super) fn start(
     let output = child
         .wait_with_output()
         .into_diagnostic()
-        .wrap_err("Dalamud 로더의 종료 결과를 확인할 수 없어요.")?;
+        .wrap_err("Dalamud 로더의 종료 결과를 확인할 수 없어요.")
+        .wrap_err(FailureKind::Loader)?;
     if let Err(error) = record_output(&logs, output) {
         if matches!(boot_loaded(process.pid), Ok(false)) {
             active.released = true;
-            storage
-                .save(&active)
-                .wrap_err_with(|| format!("{error:#} · 프로필 점유 해제에 실패했어요."))?;
+            if let Err(release) = storage.save(&active) {
+                return Err(super::error::with_release_failure(error, release));
+            }
         }
         return Err(error);
     }
@@ -178,7 +183,7 @@ fn spawn_loader(
         ))
         .arg(option(
             "--dalamud-plugin-directory=",
-            &profile.join(storage::PLUGINS),
+            &profile.join(super::PLUGINS),
         ))
         .arg(option("--dalamud-asset-directory=", assets))
         .arg(option("--logpath=", logs))
@@ -195,18 +200,21 @@ fn record_output(logs: &Path, result: Output) -> Result<()> {
     let mut diagnostics = result.stdout;
     diagnostics.extend_from_slice(&result.stderr);
     let failure = match result.status.code() {
-        Some(CORE_HOST_LIB_MISSING | FRAMEWORK_MISSING) => Some(INSTALL_DESKTOP_RUNTIME.to_owned()),
+        Some(CORE_HOST_LIB_MISSING | FRAMEWORK_MISSING) => Some((
+            FailureKind::RuntimeMissing,
+            INSTALL_DESKTOP_RUNTIME.to_owned(),
+        )),
         Some(0) => String::from_utf8_lossy(&diagnostics)
             .lines()
             .find(|line| line.contains("Dalamud.Boot::Initialize returned"))
-            .map(str::to_owned),
-        _ => Some(result.status.to_string()),
+            .map(|line| (FailureKind::Initialization, line.to_owned())),
+        _ => Some((FailureKind::Loader, result.status.to_string())),
     };
     if let Err(error) = file_result(&command_log, fs::write(&command_log, diagnostics)) {
         tracing::warn!(%error, "could not save loader output");
     }
-    if let Some(reason) = failure {
-        bail!("Dalamud 로더가 종료됐어요. {reason}");
+    if let Some((kind, reason)) = failure {
+        return Err(miette!("Dalamud 로더가 종료됐어요. {reason}").wrap_err(kind));
     }
     Ok(())
 }
@@ -234,7 +242,8 @@ fn lock_launch(pid: u32) -> Result<OwnedHandle> {
     // SAFETY: A non-null handle returned by CreateMutexW must be closed by this caller.
     let handle = unsafe { OwnedHandle::from_raw_handle(handle) };
     if error.raw_os_error() == Some(ERROR_ALREADY_EXISTS as i32) {
-        bail!("다른 PeiXIV 창에서 이 게임에 연결하고 있어요.");
+        return Err(miette!("다른 PeiXIV 창에서 이 게임에 연결하고 있어요.")
+            .wrap_err(FailureKind::ProfileInUse));
     }
     Ok(handle)
 }
@@ -269,7 +278,7 @@ fn boot_loaded(pid: u32) -> Result<bool> {
                 })
                 .into_diagnostic()?
                 .join()
-                .map_err(|_| miette!("게임 모듈 확인 작업이 중단됐어요."))?
+                .map_err(|_panic| miette!("게임 모듈 확인 작업이 중단됐어요."))?
         }
         result => result.into_diagnostic(),
     }?;
@@ -422,11 +431,11 @@ mod tests {
                 stderr: b"Dalamud.Boot::Initialize returned 1\n".to_vec(),
             },
         );
-        assert!(
-            result
-                .unwrap_err()
-                .to_string()
-                .contains("Dalamud.Boot::Initialize returned 1")
+        let error = result.unwrap_err();
+        assert!(format!("{error:#}").contains("Dalamud.Boot::Initialize returned 1"));
+        assert_eq!(
+            error.downcast_ref::<super::FailureKind>(),
+            Some(&super::FailureKind::Initialization)
         );
     }
 
