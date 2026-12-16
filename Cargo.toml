@@ -17,7 +17,6 @@ tracing-subscriber = "0.3"
 
 # Local workspace crates
 peixiv-client = { path = "crates/peixiv-client" }
-peixiv-codegen = { path = "crates/peixiv-codegen" }
 peixiv-patch = { path = "crates/peixiv-patch" }
 
 [workspace.lints.clippy]
