@@ -61,7 +61,8 @@ pub(crate) fn verify(
             .as_ref()
             .ok_or("missing address initializer IL")?;
         let range = address_arguments(body, signature)?;
-        if body.instructions[range] != patched_address_arguments(module, signature)? {
+        let expected = patched_address_arguments(module, signature)?;
+        if body.instructions.get(range) != Some(expected.as_slice()) {
             return Err(
                 format!("incorrect patched address arguments for {}", signature.name).into(),
             );
@@ -124,8 +125,9 @@ fn address_arguments(
         .position(|op| *op == name)
         .ok_or_else(unsupported)?
         + 1;
-    let ctor = instructions[start..]
+    let ctor = instructions
         .iter()
+        .skip(start)
         .position(|op| matches!(op.opcode, OpCode::Newobj | OpCode::Stsfld))
         .ok_or_else(unsupported)?
         + start;
@@ -183,13 +185,16 @@ fn patched_address_arguments(
         ]);
     }
     let uint64 = type_token("UInt64")?;
-    for words in [bytes, mask] {
+    for data in [bytes, mask] {
+        let (words, []) = data.as_chunks::<8>() else {
+            return Err("padded signature must contain whole 64-bit words".into());
+        };
         il.extend([
-            Instruction::ldc_i4(i32::try_from(words.len() / 8)?),
+            Instruction::ldc_i4(i32::try_from(words.len())?),
             Instruction::newarr(uint64.clone()),
         ]);
-        for (i, word) in words.chunks_exact(8).enumerate() {
-            let value = i64::from_le_bytes(word.try_into()?);
+        for (i, word) in words.iter().enumerate() {
+            let value = i64::from_le_bytes(*word);
             il.extend([
                 Instruction::simple(OpCode::Dup),
                 Instruction::ldc_i4(i32::try_from(i)?),
