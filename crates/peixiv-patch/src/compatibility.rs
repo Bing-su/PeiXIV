@@ -37,38 +37,48 @@ pub(crate) struct ClientSignature {
 impl Compatibility {
     fn validate_signatures(&self) -> Result<(), String> {
         for (index, signature) in self.key_state.iter().enumerate() {
-            for (field, pattern) in [
-                ("original", &signature.original),
-                ("korean", &signature.korean),
-            ] {
-                signature_bytes(pattern).map_err(|error| {
-                    format!("invalid key_state[{index}].{field} in compatibility.json ({error})")
-                })?;
-            }
+            signature.validate(index)?;
         }
-
         for signature in &self.client_structs {
-            let bytes = signature_bytes(&signature.korean).map_err(|error| {
-                format!(
-                    "invalid {} signature in compatibility.json ({error})",
-                    signature.name
-                )
+            signature.validate()?;
+        }
+        Ok(())
+    }
+}
+
+impl KeySignature {
+    fn validate(&self, index: usize) -> Result<(), String> {
+        for (field, pattern) in [("original", &self.original), ("korean", &self.korean)] {
+            signature_bytes(pattern).map_err(|error| {
+                format!("invalid key_state[{index}].{field} in compatibility.json ({error})")
             })?;
-            // InteropGenerator groups candidates by the first byte before applying the mask.
-            if bytes.first() == Some(&"??") {
+        }
+        Ok(())
+    }
+}
+
+impl ClientSignature {
+    fn validate(&self) -> Result<(), String> {
+        let bytes = signature_bytes(&self.korean).map_err(|error| {
+            format!(
+                "invalid {} signature in compatibility.json ({error})",
+                self.name
+            )
+        })?;
+        // InteropGenerator groups candidates by the first byte before applying the mask.
+        if bytes.first() == Some(&"??") {
+            return Err(format!(
+                "{} must start with a fixed byte in compatibility.json",
+                self.name
+            ));
+        }
+        if let Some(offset) = self.relative_offset {
+            let start = usize::from(offset);
+            if bytes.get(start..start + 4) != Some(&["??"; 4]) {
                 return Err(format!(
-                    "{} must start with a fixed byte in compatibility.json",
-                    signature.name
+                    "{} relative_offset {offset} must point to four wildcard bytes within the unpadded pattern in compatibility.json",
+                    self.name
                 ));
-            }
-            if let Some(offset) = signature.relative_offset {
-                let start = usize::from(offset);
-                if bytes.get(start..start + 4) != Some(&["??"; 4]) {
-                    return Err(format!(
-                        "{} relative_offset {offset} must point to four wildcard bytes within the unpadded pattern in compatibility.json",
-                        signature.name
-                    ));
-                }
             }
         }
         Ok(())
@@ -109,36 +119,34 @@ pub(crate) fn load() -> Result<Compatibility, Box<dyn Error>> {
 #[cfg(test)]
 mod tests {
     use super::{load, signature_bytes};
-    use std::error::Error;
 
     #[test]
-    fn rejects_malformed_key_state_signatures() -> Result<(), Box<dyn Error>> {
-        let mut profile = load()?;
+    fn rejects_malformed_key_state_signatures() {
+        let mut profile = load().expect("load compatibility fixture");
         let key = profile
             .key_state
             .first_mut()
-            .ok_or("missing KeyState fixture")?;
+            .expect("missing KeyState fixture");
         key.korean = "invalid-signature".to_owned();
         assert!(matches!(
             profile.validate_signatures(),
             Err(error) if error.contains("key_state[0].korean")
         ));
-        assert!(signature_bytes(" ").is_err());
-        assert!(signature_bytes("?? ??").is_err());
-        assert!(signature_bytes("48\t8D").is_err());
-        Ok(())
+        for pattern in [" ", "?? ??", "48\t8D"] {
+            signature_bytes(pattern).expect_err("malformed signature should be rejected");
+        }
     }
 
     #[test]
-    fn rejects_offsets_outside_the_displacement() -> Result<(), Box<dyn Error>> {
-        let mut profile = load()?;
+    fn rejects_offsets_outside_the_displacement() {
+        let mut profile = load().expect("load compatibility fixture");
         // The packer would append two more wildcards to this six-byte pattern.
         for (pattern, offset) in [(None, 24), (Some("48 8D 05 ?? ?? ??"), 3)] {
             let font = profile
                 .client_structs
                 .iter_mut()
                 .find(|signature| signature.name.ends_with(".GameFontTable"))
-                .ok_or("missing GameFontTable fixture")?;
+                .expect("missing GameFontTable fixture");
             if let Some(pattern) = pattern {
                 font.korean = pattern.to_owned();
             }
@@ -148,6 +156,5 @@ mod tests {
                 Err(error) if error.contains(&format!("GameFontTable relative_offset {offset}"))
             ));
         }
-        Ok(())
     }
 }
