@@ -232,9 +232,21 @@ mod tests {
 
     use super::generate;
 
+    fn generate_fixture(yaml: &str) -> impl Fn(&str) -> String {
+        let catalog = LayoutCatalog::from_yaml(yaml.as_bytes()).expect("parse layout fixture");
+        let directory = tempfile::tempdir().expect("create output directory");
+        let [native, layouts] = generate(&catalog);
+        native
+            .write_to(&directory.path().join("native"))
+            .expect("write native bindings");
+        layouts
+            .write_to(&directory.path().join("layouts"))
+            .expect("write layouts");
+        move |path| fs::read_to_string(directory.path().join(path)).expect("read generated file")
+    }
+
     #[test]
-    fn connects_enum_wrappers_to_native_fields_and_retains_unsupported_metadata()
-    -> Result<(), Box<dyn std::error::Error>> {
+    fn connects_enum_wrappers_to_native_fields_and_retains_unsupported_metadata() {
         let yaml = r"
 enums:
 - {type: Example::Flags, name: Flags, namespace: Example, underlying: 'unsigned __int64', flags: true, values: {All: 18446744073709551615}}
@@ -248,14 +260,10 @@ structs:
   - {type: 'Example::Flags', name: Type, offset: 0, size: 2}
   - {type: 'Example::Flags*', name: Flags, offset: 16}
 ";
-        let catalog = LayoutCatalog::from_yaml(yaml.as_bytes())?;
-        let directory = tempfile::tempdir()?;
-        let [native, layouts] = generate(&catalog);
-        native.write_to(&directory.path().join("native"))?;
-        layouts.write_to(&directory.path().join("layouts"))?;
-        let wrappers = fs::read_to_string(directory.path().join("native/example/mod.rs"))?;
-        let native_fields = fs::read_to_string(directory.path().join("native/example/nested.rs"))?;
-        let enum_layouts = fs::read_to_string(directory.path().join("layouts/enums/part_000.rs"))?;
+        let read = generate_fixture(yaml);
+        let wrappers = read("native/example/mod.rs");
+        let native_fields = read("native/example/nested.rs");
+        let enum_layouts = read("layouts/enums/part_000.rs");
 
         assert!(wrappers.contains("repr (transparent)"));
         assert!(wrappers.contains("pub struct Flags (pub u64)"));
@@ -266,12 +274,10 @@ structs:
         assert!(enum_layouts.contains("Example::TooWide"));
         assert!(enum_layouts.contains("native_type : Some (\"Flags\")"));
         assert!(enum_layouts.contains("native_type : None"));
-        Ok(())
     }
 
     #[test]
-    fn includes_metadata_when_native_layout_is_unavailable()
-    -> Result<(), Box<dyn std::error::Error>> {
+    fn includes_metadata_when_native_layout_is_unavailable() {
         let yaml = r"
 enums:
 - {type: Example::State, name: State, namespace: Example, underlying: int, flags: false, values: {A: 1}}
@@ -287,28 +293,23 @@ structs:
   fields:
   - {type: int, name: Value, offset: 0}
 ";
-        let catalog = LayoutCatalog::from_yaml(yaml.as_bytes())?;
-        let directory = tempfile::tempdir()?;
-        let [native, layouts] = generate(&catalog);
-        native.write_to(&directory.path().join("native"))?;
-        layouts.write_to(&directory.path().join("layouts"))?;
-        let native = fs::read_to_string(directory.path().join("native/unnamespaced.rs"))?;
-        let structs = fs::read_to_string(directory.path().join("layouts/structs/part_000.rs"))?;
-        let enums = fs::read_to_string(directory.path().join("layouts/enums/part_000.rs"))?;
+        let read = generate_fixture(yaml);
+        let native = read("native/unnamespaced.rs");
+        let structs = read("layouts/structs/part_000.rs");
+        let enums = read("layouts/enums/part_000.rs");
 
         assert!(native.contains("pub struct Alpha"));
         assert!(!native.contains("pub struct Zed"));
         let alpha = structs
             .find("Example::Alpha")
-            .ok_or("missing layout for Alpha")?;
+            .expect("missing layout for Alpha");
         let zed = structs
             .find("Example::Zed")
-            .ok_or("missing layout for Zed")?;
+            .expect("missing layout for Zed");
         assert!(alpha < zed);
         assert!(enums.contains("Example::State"));
         assert!(structs.contains("offset : 8u32"));
         assert!(structs.contains("has_vtable : true"));
         assert!(structs.contains("native_type : None"));
-        Ok(())
     }
 }
