@@ -48,7 +48,12 @@ impl Bindings<'_> {
             "abi",
             quote! { pub(crate) },
             format!(
-                "pub(crate) const fn fingerprint(name: &str) -> Option<&'static [u8; 32]> {{\n    match name.as_bytes() {{\n{fingerprints}        _ => None,\n    }}\n}}"
+                r#"#[expect(clippy::too_many_lines, reason = "Generated lookup has one arm per native type")]
+pub(crate) const fn fingerprint(name: &str) -> Option<&'static [u8; 32]> {{
+    match name.as_bytes() {{
+{fingerprints}        _ => None,
+    }}
+}}"#
             ),
         );
         let mut module = native_module(self.modules);
